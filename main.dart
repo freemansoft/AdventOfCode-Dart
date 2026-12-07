@@ -8,7 +8,7 @@ import 'solutions/index.dart';
 
 /// The days to run, in day order. `dart run day_generator.dart <day>` adds
 /// each new day here. Comment a day out to stop running it.
-final days = <GenericDay>[];
+final days = <GenericDay<Object?>>[];
 
 void main(List<String> args) {
   if (args.any((arg) => arg.isHelperArgument())) {

@@ -27,7 +27,7 @@ Sections:
 | --- | --- |
 | `dart run day_generator.dart <day>` | Creates `solutions/dayDD.dart` and `test/dayDD_test.dart`, adds the day to `solutions/index.dart` and to the `days` list in `main.dart`, and downloads your input to `input/aocDD.txt`, and creates an empty `input/aocDD_sample.txt` for the puzzle's example. Never overwrites a day you started; `--force-input` downloads the input again. Uses the latest event's year (this year from December, otherwise last year); add `--year 2024` for an older one. |
 | `getSessionToken()` | Asks for your adventofcode.com `session` cookie once and saves it in `.dart_tool/aoc/.session_token`. Delete that file when it expires. |
-| `GenericDay` | Base class for each day. Fill in `parseInput()`, `solvePart1()` and `solvePart2()`. Answers are usually `int`; declare `String solvePart2()` for text answers like `co,de,ka,ta`. |
+| `GenericDay<T>` | Base class for each day. `T` is what `parseInput()` returns, such as `GenericDay<List<int>>` with `input.getInts()` or `GenericDay<Board<String>>` with `input.getBoard()`, so the solve methods get a typed value. Fill in `solvePart1()` and `solvePart2()`; `parseInput()` is optional. Answers are usually `int`; declare `String solvePart2()` for text answers like `co,de,ka,ta`. |
 | `GenericDay.input` | The day's `InputUtil`. |
 | `input/aocDD_sample.txt` | The puzzle's example, pasted in by you. Put a different part 2 example in `input/aocDD_sample2.txt`. Used by the day's tests and by `dart run main.dart --sample`. |
 | `GenericDay.useSampleInput(part:)` | Switches a day to its sample file. |
@@ -47,6 +47,10 @@ Sections:
 | `getParagraphLines()` | Groups of lines separated by blank lines, such as rules then updates. |
 | `getBy(pattern)` | The input split on `pattern`, such as `','`. |
 | `getInts()` | Every whole number in the input. See `extractInts` below. |
+| `getIntsPerLine()` | Every whole number on each line, one list per line, such as `p=0,4 v=3,-3`. |
+| `getMatches(RegExp(...))` | The regex match for each line; read pieces with `match[1]` or `match.namedGroup('name')`. Names the first line that doesn't match. |
+| `getBoard()` | The input as a `Board<String>`, one square per character, for maps and mazes. |
+| `getDigitBoard()` | The input as a `Board<int>` of single digits, for height maps. `unparsableValue:` replaces non-digits. |
 | `perLineToCells(lines, splitChars, convert)` | A grid: each line split on `splitChars` (`''` for one cell per character) and converted. Pass the result to `Board(field: ...)`. |
 | `getPerWhitespace()` | Every word or number, splitting on any run of spaces, tabs or newlines. |
 | `InputUtil.sample(day, part:)` | The example from `input/aocDD_sample.txt`, or `aocDD_sample2.txt` for part 2 when it exists. Says which file to fill in when it's missing or empty. |
@@ -59,6 +63,8 @@ The same parsing works on any string or list of lines, such as one line or one p
 | `splitLines(text)` | One string per line. Accepts `\r\n`; a final newline doesn't add an empty line. |
 | `splitParagraphs(lines)` | Groups of lines separated by blank lines. |
 | `splitWords(text)` | Every word, splitting on any run of whitespace. |
+| `extractIntsPerLine(lines)` | `extractInts` on each line, keeping each line's numbers together. |
+| `matchEachLine(lines, pattern)` | The regex match for each line; throws a `FormatException` naming the first line that doesn't match. |
 | `extractInts(text)` | Every whole number, ignoring the text around them: `extractInts('p=0,4 v=3,-3')` is `[0, 4, 3, -3]`. Pass `negatives: false` when `-` is a separator, as in `3-7`. |
 | `splitCells(lines, separator, convert)` | A grid: each line split on `separator` (`''` for one cell per character) and converted. Pass the result to `Board(field: ...)`. |
 
@@ -81,6 +87,7 @@ A rectangular grid stored as `board[row][col]`, with row 0 at the top. The size 
 | --- | --- |
 | `Board(field: rows)` | Builds a board from a list of rows, copying them. |
 | `Board.filled(width:, height:, fill:)` | A board with every square set to `fill`. |
+| `boardFromLines(lines)` / `digitBoardFromLines(lines)` | A `Board<String>` of characters or a `Board<int>` of digits from lines of input. Rows must all be the same length. |
 | `IntegerBoard.fromString('123\n456')` | A `Board<int>` from lines of digits. `unparsableValue:` replaces non-digits. |
 | `board[square]` / `board[square] = value` | Read or change a square. |
 | `getValueAt(row:, col:)` / `getValueAtPosition(position:)` | Read a square. |

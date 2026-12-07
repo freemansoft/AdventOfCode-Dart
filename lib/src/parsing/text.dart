@@ -1,5 +1,6 @@
 // Search terms: parse, parsing, split lines, lines, paragraphs, blank line,
-// sections, words, whitespace, numbers, integers, ints, regex, re.findall,
+// sections, words, whitespace, numbers, integers, ints, numbers per line,
+// regex, regular expression, re.findall, re.match, capture groups, pattern,
 // grid of characters, digits, 2D list, matrix.
 
 import 'dart:convert';
@@ -90,3 +91,51 @@ List<List<T>> splitCells<T>(
   String separator,
   T Function(String cell) convert,
 ) => [for (final line in lines) line.split(separator).map(convert).toList()];
+
+/// Every whole number on each of [lines], as one list per line.
+///
+/// `extractIntsPerLine(['p=0,4 v=3,-3', 'x 7'])` is
+/// `[[0, 4, 3, -3], [7]]`. [negatives] works as in [extractInts].
+///
+/// Use it for inputs with several numbers per line that belong together,
+/// such as robot positions and velocities (2024 day 14), calibration
+/// equations (2024 day 7) or reports of levels (2024 day 2), where
+/// [extractInts] on the whole text would run every line together.
+List<List<int>> extractIntsPerLine(
+  Iterable<String> lines, {
+  bool negatives = true,
+}) => [for (final line in lines) extractInts(line, negatives: negatives)];
+
+/// The match of [pattern] against each of [lines], in order.
+///
+/// Read the pieces with `match[1]`, `match[2]` and so on, or with
+/// `match.namedGroup('name')` for `(?<name>...)` groups. Throws a
+/// [FormatException] naming the first line that doesn't match, so a pattern
+/// that misses an unusual line fails loudly instead of skipping it.
+///
+/// ```dart
+/// final pattern = RegExp(r'Valve (\w+) has flow rate=(\d+)');
+/// for (final match in matchEachLine(lines, pattern)) {
+///   print('${match[1]} ${int.parse(match[2]!)}');
+/// }
+/// ```
+///
+/// Use it for regex parsing of structured lines with words and numbers in
+/// fixed places, such as valves and their tunnels (2022 day 16), monkeys
+/// shouting operations (2022 day 21) or workflow rules (2023 day 19).
+List<RegExpMatch> matchEachLine(Iterable<String> lines, RegExp pattern) {
+  final matches = <RegExpMatch>[];
+  var lineNumber = 0;
+  for (final line in lines) {
+    lineNumber++;
+    final match = pattern.firstMatch(line);
+    if (match == null) {
+      throw FormatException(
+        'Line $lineNumber does not match ${pattern.pattern}',
+        line,
+      );
+    }
+    matches.add(match);
+  }
+  return matches;
+}

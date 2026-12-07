@@ -5,7 +5,7 @@ import 'package:aoc/aoc.dart';
 import 'package:test/test.dart';
 
 /// Day 97: its sample files are written and removed by these tests.
-class _SampleDay extends GenericDay {
+class _SampleDay extends GenericDay<List<int>> {
   _SampleDay() : super(97);
 
   @override

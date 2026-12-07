@@ -5,6 +5,7 @@
 library;
 
 export 'src/grid/board.dart';
+export 'src/grid/board_parsing.dart';
 export 'src/grid/coordinate.dart';
 export 'src/grid/direction.dart';
 export 'src/grid/integer_board.dart';

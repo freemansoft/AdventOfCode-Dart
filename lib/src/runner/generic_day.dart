@@ -23,7 +23,11 @@ typedef SolutionWithDuration = (Object, Duration);
 /// [solvePart1] and [solvePart2]. Answers are usually `int`; a puzzle with
 /// a text answer, such as `co,de,ka,ta`, can declare `String solvePart2()`
 /// instead.
-abstract class GenericDay {
+///
+/// [T] is the type [parseInput] returns, such as `List<int>` or
+/// `Board<String>`, so the solve methods get a typed value:
+/// `class Day01 extends GenericDay<List<int>>`.
+abstract class GenericDay<T> {
   /// Uses the input for [day] from `input/aocDD.txt`, read the first time
   /// it is needed.
   GenericDay(this.day) : input = InputUtil(day);
@@ -41,8 +45,21 @@ abstract class GenericDay {
   set inputForTesting(String example) =>
       input = InputUtil.fromMultiLineString(example);
 
-  /// Converts [input] into whatever structure the solution needs.
-  dynamic parseInput();
+  /// Converts [input] into the structure the solution needs, as a [T].
+  ///
+  /// Both parts usually call it, so the parsing is written once and can be
+  /// tested on its own. Pick the `InputUtil` parser that fits the input,
+  /// such as `input.getInts()`, `input.getIntsPerLine()`, `input.getBoard()`,
+  /// `input.getDigitBoard()`, `input.getParagraphLines()` or
+  /// `input.getMatches(RegExp(...))`.
+  ///
+  /// Overriding it is optional: a day that parses inside its solve methods
+  /// can leave it out. Calling it without overriding it throws an
+  /// [UnimplementedError].
+  T parseInput() => throw UnimplementedError(
+    'Day $day has no parseInput(); override it or parse in the solve '
+    'methods',
+  );
 
   /// Returns the answer to part 1, usually an `int` but any value that
   /// prints as the answer works, such as a `String`.

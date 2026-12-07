@@ -1,9 +1,12 @@
 // Search terms: input file, read input, puzzle input, example input, sample
 // input, sample file, aocDD_sample.txt, test input, lines, words, numbers,
-// integers, paragraphs, blank line, split, comma separated, grid of characters.
+// integers, numbers per line, paragraphs, blank line, split, comma separated,
+// regex, capture groups, grid of characters, digit grid, board, map, maze.
 
 import 'dart:io';
 
+import 'package:aoc/src/grid/board.dart';
+import 'package:aoc/src/grid/board_parsing.dart';
 import 'package:aoc/src/parsing/text.dart';
 
 /// The puzzle input for one day, with helpers for splitting it up.
@@ -111,6 +114,24 @@ class InputUtil {
   /// and prize positions of 2024 day 13.
   List<int> getInts({bool negatives = true}) =>
       extractInts(asString, negatives: negatives);
+
+  /// Every whole number on each line, as one list per line. See
+  /// [extractIntsPerLine].
+  List<List<int>> getIntsPerLine({bool negatives = true}) =>
+      extractIntsPerLine(getPerLine(), negatives: negatives);
+
+  /// The match of [pattern] against each line. Throws a [FormatException]
+  /// naming the first line that doesn't match. See [matchEachLine].
+  List<RegExpMatch> getMatches(RegExp pattern) =>
+      matchEachLine(getPerLine(), pattern);
+
+  /// The input as a board of characters, one square per character. See
+  /// [boardFromLines].
+  Board<String> getBoard() => boardFromLines(getPerLine());
+
+  /// The input as a board of single digits. See [digitBoardFromLines].
+  Board<int> getDigitBoard({int? unparsableValue}) =>
+      digitBoardFromLines(getPerLine(), unparsableValue: unparsableValue);
 
   /// Splits the input String by given pattern.
   ///
