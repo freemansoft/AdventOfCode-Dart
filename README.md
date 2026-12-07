@@ -109,6 +109,8 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `splitParagraphs` | Inputs split into sections by blank lines, such as ordering rules then updates (2024 day 5) or each elf's calories (2022 day 1). |
 | `splitWords` | Space separated words and numbers, such as a hand and its bid (2023 day 7). |
 | `extractInts` | Pulling numbers out of text, such as robot positions and velocities (2024 day 14) or section ranges like `2-4,6-8` (2022 day 4). |
+| `extractIntsPerLine` | Several numbers per line that belong together, such as robot positions and velocities (2024 day 14) or level reports (2024 day 2). |
+| `matchEachLine` | Regex parsing of structured lines, such as valves and tunnels (2022 day 16) or workflow rules (2023 day 19); fails on the first line that doesn't match. |
 | `splitCells` | Grids of characters or digits, such as tree heights (2022 day 8). |
 | `ParseUtil` | Lists of numbers one per line, such as depth readings (2021 day 1), and binary strings, such as the diagnostic report (2021 day 3) or seat codes (2020 day 5). |
 
@@ -120,6 +122,7 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | Class or function | Problems it solves |
 | --- | --- |
 | `Board<T>` | Any puzzle whose input is a 2D grid, map or matrix of characters or digits: walking a guard around a map until it leaves (2024 day 6), a word search (2024 day 4), or a shortest path through a maze. |
+| `boardFromLines`, `digitBoardFromLines` | Turning a map, maze or digit grid in the input into a board in one step (2024 day 6, 2024 day 10). |
 | `Board.positionsOf`, `Board.positionsOfAll` | Finding start squares and markers: every trailhead `0` on a map (2024 day 10), or antennas grouped by frequency to find antinodes (2024 day 8). |
 | `Board.adjacent`, `Board.neighbours` | Looking at the squares around a square. `adjacent` gives 4 neighbours for flood fills and regions (2021 day 9 basins, 2024 day 12 garden plots). `neighbours` adds diagonals, for numbers touching a symbol (2023 day 3) or flashing octopuses (2021 day 11). |
 | `Board.edges` | Shortest path (fewest steps) and reachability with BFS on a grid or maze: climbing at most one higher (2022 day 12), trails that rise by 1 each step (2024 day 10). |
