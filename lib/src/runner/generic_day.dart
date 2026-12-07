@@ -1,5 +1,6 @@
 // Search terms: solution, solver, day, part 1, part 2, solve, runner,
-// timing, print answers, example input, test, input file, template.
+// timing, print answers, example input, sample input, --sample, test,
+// input file, template.
 
 import 'package:aoc/src/runner/input_util.dart';
 import 'package:meta/meta.dart';
@@ -50,13 +51,27 @@ abstract class GenericDay {
   /// Returns the answer to part 2. See [solvePart1].
   Object solvePart2();
 
+  /// Switches to the example input in `input/aocDD_sample.txt`, or for
+  /// [part] 2 `input/aocDD_sample2.txt` when it exists. See
+  /// [InputUtil.sample].
+  ///
+  /// Use it for checking a solution against the puzzle's example, in a test
+  /// or with `dart run main.dart --sample`.
+  void useSampleInput({int part = 1}) =>
+      input = InputUtil.sample(day, part: part);
+
   /// Solves both parts and prints each answer with the time it took.
-  void printSolutions() {
+  ///
+  /// With [sample], each part runs on its example file instead of the real
+  /// input; see [useSampleInput].
+  void printSolutions({bool sample = false}) {
+    if (sample) useSampleInput();
     final result1 = _solveAndTrackTime(solvePart1);
+    if (sample) useSampleInput(part: 2);
     final result2 = _solveAndTrackTime(solvePart2);
 
     print('-------------------------');
-    print('         Day $day        ');
+    print('         Day $day${sample ? ' (sample)' : ''}        ');
     print('Solution for part one: ${_formatResult(result1)}');
     print('Solution for part two: ${_formatResult(result2)}');
     print('\n');

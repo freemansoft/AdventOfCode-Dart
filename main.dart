@@ -10,17 +10,13 @@ import 'solutions/index.dart';
 /// `dart run day_generator.dart <day>`, add it here, such as `Day01(),`.
 final days = <GenericDay>[];
 
-void main(List<String?> args) {
-  var onlyShowLast = true;
-
-  if (args.length == 1 && args[0].isHelperArgument()) {
+void main(List<String> args) {
+  if (args.any((arg) => arg.isHelperArgument())) {
     printHelper();
     return;
   }
-
-  if (args.length == 1 && args[0].isAllArgument()) {
-    onlyShowLast = false;
-  }
+  final onlyShowLast = !args.any((arg) => arg.isAllArgument());
+  final sample = args.any((arg) => arg.isSampleArgument());
 
   if (days.isEmpty) {
     print(
@@ -32,8 +28,8 @@ void main(List<String?> args) {
   }
 
   onlyShowLast
-      ? days.last.printSolutions()
-      : days.forEach((day) => day.printSolutions());
+      ? days.last.printSolutions(sample: sample)
+      : days.forEach((day) => day.printSolutions(sample: sample));
 }
 
 void printHelper() {
@@ -44,16 +40,22 @@ Usage: dart main.dart <command>
 Global Options:
   -h, --help    Show this help message
   -a, --all     Show all solutions
+  -s, --sample  Run on the examples in input/aocDD_sample.txt (and
+                aocDD_sample2.txt for part 2) instead of the real input
 ''',
   );
 }
 
-extension ArgsMatcher on String? {
+extension ArgsMatcher on String {
   bool isHelperArgument() {
     return this == '-h' || this == '--help';
   }
 
   bool isAllArgument() {
     return this == '-a' || this == '--all';
+  }
+
+  bool isSampleArgument() {
+    return this == '-s' || this == '--sample';
   }
 }
