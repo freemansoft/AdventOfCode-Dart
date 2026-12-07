@@ -1,6 +1,13 @@
+// Search terms: parse, parsing, split lines, lines, paragraphs, blank line,
+// sections, words, whitespace, numbers, integers, ints, regex, re.findall,
+// grid of characters, digits, 2D list, matrix.
+
 import 'dart:convert';
 
 /// The lines of [text].
+///
+/// Use it for inputs with one record per line (split lines), which is most
+/// puzzles.
 ///
 /// Accepts `\n` and `\r\n` line endings. A newline at the very end does not
 /// add an empty last line, matching how the input file is read.
@@ -8,10 +15,14 @@ List<String> splitLines(String text) => LineSplitter.split(text).toList();
 
 /// Groups [lines] into paragraphs separated by blank lines.
 ///
-/// Each inner list holds the lines of one paragraph, such as the rules and
-/// then the updates in a two part input. Every blank line ends the current
-/// paragraph, so two blank lines in a row give an empty paragraph. A
-/// paragraph still open at the end is kept only when it has lines.
+/// Use it for inputs split into sections by blank lines, such as the
+/// ordering rules then updates of 2024 day 5, or each elf's calories in
+/// 2022 day 1.
+///
+/// Each inner list holds the lines of one paragraph. Every blank line ends
+/// the current paragraph, so two blank lines in a row give an empty
+/// paragraph. A paragraph still open at the end is kept only when it has
+/// lines.
 List<List<String>> splitParagraphs(Iterable<String> lines) {
   final paragraphs = <List<String>>[];
   var paragraph = <String>[];
@@ -33,6 +44,9 @@ final _whitespace = RegExp(r'\s+');
 
 /// Every word in [text], splitting on any run of spaces, tabs or newlines.
 ///
+/// Use it for space separated words and numbers, such as a hand and its bid
+/// on each line of 2023 day 7.
+///
 /// Whitespace at the start and end is ignored, so blank text gives an empty
 /// list.
 List<String> splitWords(String text) {
@@ -44,6 +58,10 @@ final _signedInt = RegExp(r'-?\d+');
 final _unsignedInt = RegExp(r'\d+');
 
 /// Every whole number in [text], ignoring everything between them.
+///
+/// Use it for pulling numbers (integers, ints) out of text, such as robot
+/// positions and velocities in 2024 day 14, or section ranges like
+/// `2-4,6-8` in 2022 day 4 with [negatives] set to `false`.
 ///
 /// `extractInts('p=0,4 v=3,-3')` is `[0, 4, 3, -3]`.
 ///
@@ -58,6 +76,9 @@ List<int> extractInts(String text, {bool negatives = true}) =>
         .toList();
 
 /// Turns [lines] into a grid of values.
+///
+/// Use it for grids of characters or digits (2D list, matrix, map), such as
+/// the tree heights of 2022 day 8.
 ///
 /// Splits each line on [separator] and converts every piece with [convert].
 /// Use `''` as [separator] for one cell per character, or `' '` for space

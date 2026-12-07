@@ -1,4 +1,5 @@
 // Moves between squares: where something is and which way it is heading.
+// Search terms: walk, move, step, guard, robot, heading, direction, wrap, torus
 
 import 'package:aoc/src/grid/coordinate.dart';
 import 'package:meta/meta.dart';
@@ -7,6 +8,10 @@ import 'package:meta/meta.dart';
 /// [AbsoluteCoordinate] or an [OffsetCoordinate].
 ///
 /// Direction matters: swapping [from] and [to] gives a different transition.
+///
+/// Use it to record moves where the heading matters, such as detecting a
+/// loop when a guard reaches the same square facing the same direction
+/// twice (2024 day 6).
 @immutable
 class Transition<IT extends Coordinate, OT extends Coordinate> {
   /// A move from [from] to [to].
@@ -37,6 +42,9 @@ class Transition<IT extends Coordinate, OT extends Coordinate> {
 /// Arriving at square [to] from the direction [from].
 ///
 /// `from: (-1, -2), to: (3, 4)` means the move came from square (2, 2).
+///
+/// Use it to decide what happens on entering a square, such as a beam or
+/// laser meeting a mirror or splitter (2023 day 16).
 class OffsetInboundTransition
     extends Transition<OffsetCoordinate, AbsoluteCoordinate> {
   /// Arriving at [to] from direction [from].
@@ -49,8 +57,10 @@ class OffsetInboundTransition
 
 /// Standing on square [from] and heading in direction [to].
 ///
-/// `from: (3, 4), to: (-1, -2)` ends on square (2, 2) after one move. This is
-/// the usual way to track something walking a board, like a guard or robot.
+/// `from: (3, 4), to: (-1, -2)` ends on square (2, 2) after one move.
+///
+/// Use it to track something walking a grid and its heading, such as a
+/// guard (2024 day 6) or a robot.
 class OffsetOutboundTransition
     extends Transition<AbsoluteCoordinate, OffsetCoordinate> {
   /// On square [from], heading in direction [to].
@@ -60,6 +70,9 @@ class OffsetOutboundTransition
   ///
   /// When [wrapWidth] or [wrapHeight] is greater than 0, moving off one edge
   /// comes back on the opposite edge, as on a torus.
+  ///
+  /// Use it to jump several steps at once, such as robots that wrap around
+  /// to the opposite edge of their space (2024 day 14).
   OffsetOutboundTransition moveBy(
     int count, {
     int wrapWidth = 0,

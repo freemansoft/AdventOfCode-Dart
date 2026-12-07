@@ -1,8 +1,16 @@
 // Predicting the next value of a sequence, and fitting a polynomial through
 // sample points.
+//
+// Search terms: extrapolate, predict next value, previous value, next term,
+// sequence, differences, finite differences, polynomial, interpolation,
+// Lagrange, quadratic fit, curve fit, numpy.polyfit, huge step count.
 
 /// The value that comes after the end of [values], found by repeatedly
 /// taking differences until they are all zero.
+///
+/// Use it for predicting (extrapolating) the next number of a sequence from
+/// its differences, such as each sensor history's next reading in 2023
+/// day 9.
 ///
 /// `nextValue([1, 3, 6, 10, 15, 21])` is `28`. A sequence made by a
 /// polynomial of degree less than the number of values is continued
@@ -21,6 +29,9 @@ int nextValue(List<int> values) {
 /// The value that comes before the start of [values], found the same way as
 /// [nextValue] but extending backwards.
 ///
+/// Use it for extrapolating a sequence backwards to the value before the
+/// first, such as part 2 of 2023 day 9.
+///
 /// `previousValue([10, 13, 16, 21, 30, 45])` is `5`. Throws an
 /// [ArgumentError] when [values] is empty.
 int previousValue(List<int> values) => nextValue(values.reversed.toList());
@@ -28,9 +39,11 @@ int previousValue(List<int> values) => nextValue(values.reversed.toList());
 /// The value at [x] of the one polynomial that passes through every one of
 /// [points], each an `(x, y)` pair.
 ///
-/// Three points fit a quadratic, four a cubic and so on. Useful when a
-/// puzzle's answer grows like a polynomial: measure it at a few small steps,
-/// then jump to the huge one.
+/// Use it when an answer grows like a polynomial (quadratic fit,
+/// interpolation): measure a few small steps, then jump to a huge one, such
+/// as garden plots reachable in 26501365 steps (2023 day 21).
+///
+/// Three points fit a quadratic, four a cubic and so on.
 ///
 /// ```dart
 /// // y = x * x + 1

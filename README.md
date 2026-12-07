@@ -65,43 +65,100 @@ All you have to do is **fill out the variables given at the top of the test file
 
 ---
 
-## Class Documentation
+## What the helpers solve
 
-Below you can find a short documentation of the classes and methods provided by this starter project.
+Every helper's doc comment says what kinds of puzzles it is for, using the words you would search for, and each source file starts with a `// Search terms:` line. To find a helper, search the code, for example `grep -rni "shortest path" lib/src`. [TOOLS.md](TOOLS.md) lists every method.
 
 ### Naming conventions
 
 When using the Boilerplate generator, everything is done for you automatically. However, if you create a solution or input file by yourself: make sure it has a 2-digit number. Concretely, pad days 1-9 as `day01.dart` for solutions and `aoc01.txt` for input.
 
-### Generic Day
+### Running a day
 
-The abstract class all individual days subclass from. When constructed with the correct `day`, it automatically ready the corresponding input file and provides it with the `InputUtil`. To access it, just call `input` inside your class.
+`import 'package:aoc/runner.dart';`
 
-### Input Util
+| Class or function | Problems it solves |
+| --- | --- |
+| `GenericDay` | The base of every day's solution: reads the input file, lets tests swap in the example input, and prints timed answers to both parts. |
+| `InputUtil` | Reading a day's input file, or the example input in tests, and splitting it into lines, words, numbers, paragraphs (2024 day 5), comma separated values (2023 day 15) or a grid. |
 
-Automatically reads the input files and provides different methods to parse it.
 
-- `.asString` to get the whole input as a single String
-- `.getPerLine()` splits on `\n` characters, returning a List with single lines as elements.
-- `.getPerWhitespace()` splits on any run of spaces, tabs and newlines, returning every word or number.
-- `.getBy(pattern)` lets you define your own split logic. It essentially calls Dart's native `.split(pattern)`
-- `.getInts()` returns every whole number in the input.
+### Parsing the input
 
-The same parsing is available as plain functions, such as `splitLines` and `extractInts`, for use on a single line or paragraph. See [TOOLS.md](TOOLS.md) for the full list.
+`import 'package:aoc/parsing.dart';`
 
-### Parse Util
+| Class or function | Problems it solves |
+| --- | --- |
+| `splitLines` | Inputs with one record per line, which is most puzzles. |
+| `splitParagraphs` | Inputs split into sections by blank lines, such as ordering rules then updates (2024 day 5) or each elf's calories (2022 day 1). |
+| `splitWords` | Space separated words and numbers, such as a hand and its bid (2023 day 7). |
+| `extractInts` | Pulling numbers out of text, such as robot positions and velocities (2024 day 14) or section ranges like `2-4,6-8` (2022 day 4). |
+| `splitCells` | Grids of characters or digits, such as tree heights (2022 day 8). |
+| `ParseUtil` | Lists of numbers one per line, such as depth readings (2021 day 1), and binary strings, such as the diagnostic report (2021 day 3) or seat codes (2020 day 5). |
 
-A place to store useful parsing operations, like creating a `List<int>` from a `List<String>`. There will be a lot of opportunities during AoC for you to extend this.
 
-### Board Class
+### Grids
 
-A helper class for 2D data, as often present in AoC. Any data can be represented. For Integers specifically, there are convenience methods in `IntegerField`. For all available methods, have a look at the abundantly-documented code.
+`import 'package:aoc/grid.dart';`
 
-### Helper Packages
+| Class or function | Problems it solves |
+| --- | --- |
+| `Board<T>` | Any puzzle whose input is a 2D grid, map or matrix of characters or digits: walking a guard around a map until it leaves (2024 day 6), a word search (2024 day 4), or a shortest path through a maze. |
+| `Board.positionsOf`, `Board.positionsOfAll` | Finding start squares and markers: every trailhead `0` on a map (2024 day 10), or antennas grouped by frequency to find antinodes (2024 day 8). |
+| `Board.adjacent`, `Board.neighbours` | Looking at the squares around a square. `adjacent` gives 4 neighbours for flood fills and regions (2021 day 9 basins, 2024 day 12 garden plots). `neighbours` adds diagonals, for numbers touching a symbol (2023 day 3) or flashing octopuses (2021 day 11). |
+| `Board.edges` | Shortest path (fewest steps) and reachability with BFS on a grid or maze: climbing at most one higher (2022 day 12), trails that rise by 1 each step (2024 day 10). |
+| `Board.weightedEdges` | Cheapest path with Dijkstra or A* when each square has a cost: lowest total risk through a cave (2021 day 15). |
+| `IntegerBoard` (`IntegerBoard.fromString`) | Parsing and working with grids of digits: height maps (2021 day 9, 2024 day 10), risk levels (2021 day 15), octopus energy (2021 day 11). |
+| `AbsoluteCoordinate`, `OffsetCoordinate`, `Coordinate` | Grid coordinates (row and column) and the steps between them: visited squares, search states, and repeating the gap between two antennas (2024 day 8). |
+| `CoordinatePair` | Counting each unordered pair of squares once: pairs of antennas (2024 day 8), distances between galaxies (2023 day 11). |
+| `StepCoordinate` | Searches where the step count is part of the state: garden plots reachable in exactly 64 steps (2023 day 21). |
+| `Direction` | Up, right, down and left with turning: a guard turning right at obstacles (2024 day 6), a maze where turning costs extra (2024 day 16), and move lists like `^>v<` (2024 day 15) or `R 4` (2022 day 9). |
+| `OffsetOutboundTransition`, `Transition` | Tracking something walking a grid and its heading: a guard (2024 day 6), spotting a loop when it repeats a square and direction, and robots that wrap around the edges (2024 day 14, `moveBy`). |
+| `SquareTransitionDefs`, `EntryExitsTransitionDef`, `OffsetInboundTransition` | Beams and lasers bent by mirrors and splitters: counting the squares a light beam energizes (2023 day 16). |
 
-**Collection** provides many methods for ...collections... Most importantly, a `groupBy` and a collection equality interface.
-**fs_graphs** provides breadth first search, Dijkstra, A\*, longest path and cliques.
-Dart 3 records, such as `(int, int)`, cover pairs and triplets, and `range`, `cycle`, `iterate` and `extent` come from this repo. See [TOOLS.md](TOOLS.md).
+
+### Graphs
+
+`import 'package:fs_graphs/fs_graphs.dart';`
+
+| Class or function | Problems it solves |
+| --- | --- |
+| `breadthFirstSearch` | Fewest steps through a maze or graph when every move costs the same, and everything reachable within n steps. |
+| `dijkstra` | Cheapest path when moves cost different amounts, including search states such as `(square, facing)` where turning costs extra (2024 day 16). |
+| `aStar` | The same as `dijkstra`, faster when you can estimate the cost left, such as the Manhattan distance to the goal. |
+| `PathSearchResult` | Every equally cheap path from one search: counting the tiles on any best path (2024 day 16 part 2). |
+| `longestSimplePath`, `contractGraph` | The longest hike that never revisits a square, after shrinking corridors to single edges (2023 day 23). |
+| `maximalCliques`, `maximumClique` | The biggest group where everyone is connected to everyone, such as the LAN party (2024 day 23). |
+
+
+### Sequences and cycles
+
+`import 'package:aoc/iterables.dart';`
+
+| Class or function | Problems it solves |
+| --- | --- |
+| `range` | Looping over rows, columns or step counts, counting up, down or by a step size, like Python's `range`. |
+| `cycle` | Instructions that start over when they run out, such as left/right turns (2023 day 8) or frequency changes repeated until a total is seen twice (2018 day 1). |
+| `iterate` | Step by step simulations where each state follows from the last, such as counting lanternfish after 80 days (2021 day 6). |
+| `extent` | Bounding boxes, such as the rectangle around the elves (2022 day 23) or spotting when moving points draw a message (2018 day 10). |
+
+
+### Math
+
+`import 'package:aoc/math.dart';`
+
+| Class or function | Problems it solves |
+| --- | --- |
+| `gcd`, `gcdAll` | Reducing a step to its smallest whole-number size, such as which asteroids hide others along a line of sight (2019 day 10). |
+| `lcm`, `lcmAll` | When several loops line up again, such as ghosts walking separate loops (2023 day 8) or moons repeating axis by axis (2019 day 12). |
+| `chineseRemainder` | The first time several repeating schedules all hit their offsets, such as buses leaving at set offsets (2020 day 13) or spinning discs lining up (2016 day 15). |
+| `nextValue`, `previousValue` | Predicting the next or previous number of a sequence from its differences, such as sensor histories (2023 day 9). |
+| `interpolateAt` | Answers that grow like a polynomial: measure a few small steps, then jump to a huge one, such as garden plots reachable in 26501365 steps (2023 day 21). |
+
+
+### Other packages
+
+`package:aoc/aoc.dart` imports all of the above at once, plus [`package:collection`](https://pub.dev/packages/collection), which adds `groupBy`, `sum`, `sortedBy`, `HeapPriorityQueue` and collection equality. Dart 3 records, such as `(int, int)`, cover pairs and triplets.
 
 ## Contributing
 

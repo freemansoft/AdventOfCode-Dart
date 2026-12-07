@@ -1,15 +1,13 @@
 // Rules for squares that redirect movement, such as mirrors and splitters.
+// Search terms: mirror, beam, laser, light, splitter, reflect, deflect, bounce
 
 import 'package:aoc/src/grid/coordinate.dart';
 import 'package:meta/meta.dart';
 
-/// an entry path and the relative exit paths for that entry
-/// used to define possible exits based on inbound transition
+/// One way into a square and every way out for that entry.
 ///
-/// @param type used for debugging.
-/// @param from the entry vector
-/// @param to a list of possible exits
-///
+/// Use it inside [SquareTransitionDefs] to describe one entry of a mirror
+/// or splitter, such as the beam and laser squares of 2023 day 16.
 @immutable
 class EntryExitsTransitionDef {
   /// Entering from direction [from] leaves through each of [to].
@@ -38,6 +36,9 @@ class EntryExitsTransitionDef {
 ///
 /// For example a `/` mirror turns a beam arriving from the left upward.
 /// Build one per symbol on the board and look moves up by symbol.
+///
+/// Use it for beams, lasers or paths bent by mirrors and splitters, such as
+/// counting the squares a light beam energizes (2023 day 16).
 class SquareTransitionDefs {
   /// The rules for squares showing [symbol].
   const SquareTransitionDefs({required this.symbol, required this.allDefs});
