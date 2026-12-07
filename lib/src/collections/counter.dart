@@ -1,4 +1,6 @@
 // Counting how often each item appears.
+// Search terms: Counter, Python Counter, count, frequency, histogram, tally,
+// occurrences, multiset, bag, most common, least common, mode.
 
 import 'dart:collection';
 
@@ -15,8 +17,14 @@ import 'dart:collection';
 /// cards.mostCommon(1); // [('T', 2)]
 /// ```
 ///
-/// Useful for ranking camel card hands (2023 day 7) and for counting how
-/// often each number appears in another list (2024 day 1).
+/// Use it for:
+///
+/// * A frequency count or histogram that ranks something by how often its
+///   parts repeat, such as 2023 day 7 (typing camel card hands).
+/// * Tallying occurrences of a value in another list, such as 2024 day 1
+///   (similarity score of two lists).
+/// * Tracking how many of each kind there are instead of each one, such as
+///   2021 day 6 (lanternfish by timer).
 class Counter<T> extends MapBase<T, int> {
   /// Counts each of [items], or starts empty when [items] is left out.
   Counter([Iterable<T>? items]) {
@@ -53,6 +61,9 @@ class Counter<T> extends MapBase<T, int> {
   ///
   /// Items with the same count stay in the order they were first added.
   /// With [n], only the first [n] items are returned.
+  ///
+  /// Use it for picking the most or least frequent item (the mode), such as
+  /// 2016 day 6 (the most common letter in each column).
   List<(T, int)> mostCommon([int? n]) {
     final indexed =
         [

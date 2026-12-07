@@ -1,12 +1,18 @@
 // Caching the results of a slow function.
+// Search terms: memoize, memoization, cache, caching, dynamic programming,
+// DP, recursion, recursive count, count arrangements, count ways, lru_cache.
 
 /// A version of [function] that remembers its answers.
 ///
 /// The first call with an argument runs [function] and saves the result;
 /// later calls with an equal argument return the saved result. This turns
 /// a recursive count that would take forever into one that finishes at
-/// once, as in the spring rows of 2023 day 12, the stones of 2024 day 11
-/// and the towel patterns of 2024 day 19.
+/// once.
+///
+/// Use it for recursion or dynamic programming (DP) that counts arrangements
+/// or ways when the same sub-problem comes up again and again, such as
+/// 2023 day 12 (arrangements of damaged springs), 2024 day 11 (stones after
+/// 75 blinks) and 2024 day 19 (ways to make each towel design).
 ///
 /// For a recursive function, declare the variable first so the body can
 /// call the memoized version of itself:

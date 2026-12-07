@@ -1,11 +1,17 @@
 // A map that fills in missing values.
+// Search terms: defaultdict, default map, default value, group by, grouping,
+// bucket, multimap, adjacency list, putIfAbsent.
 
 import 'dart:collection';
 
 /// A `Map` that creates a value the first time a key is looked up, like
 /// Python's `defaultdict`.
 ///
-/// Handy for grouping, where each key starts with an empty list:
+/// Use it for grouping by a key (group by, buckets) or building an adjacency
+/// list of neighbours, such as 2024 day 8 (antennas by frequency) and
+/// 2024 day 23 (each computer's connections).
+///
+/// Each key can start with an empty list:
 ///
 /// ```dart
 /// final byLetter = DefaultMap<String, List<String>>(() => []);
