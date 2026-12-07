@@ -1,10 +1,20 @@
 // Points and boxes in 3D space, such as falling bricks or lava cubes.
+// Search terms: 3D, xyz, point, coordinate, cube, voxel, surface area,
+// flood fill, Manhattan distance, brick, box, cuboid, overlap,
+// intersection, volume, falling, stacking, gravity.
 
 import 'dart:math' as math;
 
 import 'package:meta/meta.dart';
 
 /// A point in 3D space with whole number [x], [y] and [z].
+///
+/// Use it for:
+///
+/// * 3D cubes or voxels: surface area, neighbours and flood fill, such as
+///   the lava droplet in 2022 day 18.
+/// * 3D Manhattan distance between xyz points, such as the nanobots in
+///   2018 day 23.
 ///
 /// Points are equal when all three values match, so they work as `Set`
 /// members and `Map` keys:
@@ -98,6 +108,13 @@ class Point3 {
 /// `Box3(Point3(1, 0, 1), Point3(1, 2, 1))` holds the 3 points
 /// `1,0,1`, `1,1,1` and `1,2,1`. A single point is a box whose corners are
 /// the same.
+///
+/// Use it for:
+///
+/// * falling and stacking bricks, such as 2023 day 22, which asks which
+///   bricks can be removed safely.
+/// * box or cuboid overlap, intersection and volume, such as switching
+///   cubes on and off in 2021 day 22.
 @immutable
 class Box3 {
   /// The box between two opposite corners [a] and [b], in either order.

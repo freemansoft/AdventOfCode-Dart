@@ -1,5 +1,9 @@
 // Exact fractions and equation solving, for puzzles where doubles round
 // the answer wrong, such as hailstone paths or claw machines.
+// Search terms: fraction, rational, exact, BigInt, no rounding, linear
+// equations, system of equations, Gaussian elimination, Cramer's rule,
+// simultaneous equations, line intersection, trajectory, hailstone, claw
+// machine.
 
 import 'dart:math' as math;
 
@@ -16,6 +20,9 @@ import 'package:meta/meta.dart';
 /// final third = Fraction.fromInt(1, 3);
 /// (third + third + third).toInt(); // 1, with no rounding
 /// ```
+///
+/// Use it for exact rational arithmetic on BigInt values where doubles
+/// would round wrong, such as the hailstone positions in 2023 day 24.
 @immutable
 class Fraction implements Comparable<Fraction> {
   /// The fraction [numerator] / [denominator], reduced to lowest terms.
@@ -179,6 +186,13 @@ class Fraction implements Comparable<Fraction> {
 /// count. Returns `null` when the equations contradict each other or do not
 /// pin down every unknown. The caller's lists are not changed. Throws an
 /// [ArgumentError] when a row does not have n + 1 values.
+///
+/// Use it for:
+///
+/// * a system of linear equations (Gaussian elimination), such as the
+///   button presses for each claw machine in 2024 day 13.
+/// * solving for an unknown starting point and velocity, such as the rock
+///   thrown through every hailstone in 2023 day 24 part 2.
 List<Fraction>? solveLinearSystem(List<List<Fraction>> augmented) {
   final n = augmented.length;
   for (final row in augmented) {
@@ -225,6 +239,10 @@ int? _firstNonZero(List<List<Fraction>> rows, int col) {
 /// [solveLinearSystem] for equations written with plain `int`s.
 ///
 /// `solveLinearInts([[2, 0, 3], [0, 4, 1]])` is `[3/2, 1/4]`.
+///
+/// Use it for linear equations with whole number coefficients read from
+/// the input, such as the claw machines in 2024 day 13, which ask how many
+/// times to press A and B.
 List<Fraction>? solveLinearInts(List<List<int>> augmented) =>
     solveLinearSystem([
       for (final row in augmented) [for (final v in row) Fraction.fromInt(v)],
@@ -243,6 +261,10 @@ List<Fraction>? solveLinearInts(List<List<int>> augmented) =>
 /// hit.x; // 43/3
 /// hit.y; // 46/3
 /// ```
+///
+/// Use it for line intersection of two trajectories (Cramer's rule), such
+/// as 2023 day 24 part 1, which counts hailstone paths crossing inside a
+/// test area.
 ({Fraction x, Fraction y, Fraction t1, Fraction t2})? intersectPaths(
   (int, int) p1,
   (int, int) v1,

@@ -196,6 +196,21 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `applyShifts` | Maps ranges through a chain of maps when there are too many numbers to list, such as 2023 day 5, following seed ranges through the almanac to the lowest location. |
 
 
+### Geometry
+
+`import 'package:aoc/geometry.dart';`
+
+| Class or function | Problems it solves |
+| --- | --- |
+| `interiorPoints`, `boundaryPoints` | Count the tiles enclosed by a loop with Pick's theorem, such as the pipe loop in 2023 day 10. Add the boundary to get a dug out lagoon's size, such as 2023 day 18. |
+| `twiceArea`, `polygonArea` | Polygon area from its corners with the shoelace formula, such as the lagoon outline in 2023 day 18. |
+| `Point3` | 3D cubes or voxels: surface area, neighbours and flood fill, such as the lava droplet in 2022 day 18. 3D Manhattan distance, such as the nanobots in 2018 day 23. |
+| `Box3` | Falling and stacking bricks, such as 2023 day 22. Cuboid overlap, intersection and volume, such as switching cubes on and off in 2021 day 22. |
+| `Fraction` | Exact rational arithmetic on huge numbers where doubles round wrong, such as the hailstones in 2023 day 24. |
+| `solveLinearSystem`, `solveLinearInts` | Solve a system of linear equations exactly, such as the claw machine button presses in 2024 day 13 or the thrown rock in 2023 day 24 part 2. |
+| `intersectPaths` | Find where two straight trajectories cross, such as the hailstone paths in 2023 day 24 part 1. |
+
+
 ### Other packages
 
 `package:aoc/aoc.dart` imports all of the above at once, plus [`package:collection`](https://pub.dev/packages/collection), which adds `groupBy`, `sum`, `sortedBy`, `HeapPriorityQueue` and collection equality. Dart 3 records, such as `(int, int)`, cover pairs and triplets.
