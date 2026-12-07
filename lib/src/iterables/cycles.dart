@@ -1,4 +1,7 @@
 // Finding where a repeating simulation starts to loop, and jumping ahead.
+//
+// Search terms: cycle detection, loop detection, repeat, repeating state,
+// period, seen before, billion steps, skip ahead, fast forward, Floyd, Brent.
 
 import 'package:aoc/src/iterables/sequences.dart';
 
@@ -7,6 +10,10 @@ Object? _identity<T>(T state) => state;
 /// Where [states] first starts repeating: `start` is the index where the
 /// repeated state was first seen, and `length` is how many steps the loop
 /// takes to come back to it.
+///
+/// Use it for cycle detection: finding when a simulation reaches a state it
+/// has seen before and how long the loop is, such as memory banks
+/// redistributed until a layout repeats in 2017 day 6.
 ///
 /// ```dart
 /// findCycle([5, 1, 2, 3, 1, 2, 3]); // (start: 1, length: 3)
@@ -37,6 +44,10 @@ Object? _identity<T>(T state) => state;
 }
 
 /// The state reached from [seed] after applying [next] [steps] times.
+///
+/// Use it for running a repeating simulation a billion steps by skipping
+/// whole loops, such as spin cycles of the tilting dish in 2023 day 14, or
+/// the lumber area after 1000000000 minutes in 2018 day 18.
 ///
 /// Once a state repeats, the rest of the steps go round the same loop, so
 /// this skips straight to the answer. A billion spin cycles of a board only

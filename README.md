@@ -141,7 +141,8 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `cycle` | Instructions that start over when they run out, such as left/right turns (2023 day 8) or frequency changes repeated until a total is seen twice (2018 day 1). |
 | `iterate` | Step by step simulations where each state follows from the last, such as counting lanternfish after 80 days (2021 day 6). |
 | `extent` | Bounding boxes, such as the rectangle around the elves (2022 day 23) or spotting when moving points draw a message (2018 day 10). |
-
+| `findCycle` | Detecting when a simulation repeats a state and how long the loop is, such as memory banks redistributed until a layout repeats (2017 day 6). |
+| `stateAfter` | Running a repeating simulation a billion steps by skipping whole loops, such as dish spin cycles (2023 day 14) or the lumber area after 1000000000 minutes (2018 day 18). |
 
 ### Math
 
