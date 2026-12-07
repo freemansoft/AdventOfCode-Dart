@@ -77,6 +77,26 @@ class Counter<T> extends MapBase<T, int> {
     return n == null || n >= sorted.length ? sorted : sorted.sublist(0, n);
   }
 
+  /// Each item with its count, lowest count first.
+  ///
+  /// Items with the same count stay in the order they were first added.
+  /// With [n], only the first [n] items are returned.
+  ///
+  /// Use it for picking the most or least frequent item (the mode), such as
+  /// 2016 day 6 (the most common letter in each column).
+  List<(T, int)> leastCommon([int? n]) {
+    final indexed =
+        [
+          for (final (index, entry) in _counts.entries.indexed)
+            (index, entry.key, entry.value),
+        ]..sort((a, b) {
+          final byCount = a.$3.compareTo(b.$3);
+          return byCount != 0 ? byCount : a.$1.compareTo(b.$1);
+        });
+    final sorted = [for (final (_, item, count) in indexed) (item, count)];
+    return n == null || n >= sorted.length ? sorted : sorted.sublist(0, n);
+  }
+
   @override
   Iterable<T> get keys => _counts.keys;
 

@@ -323,6 +323,7 @@ Also available alone with `import 'package:aoc/collections.dart';`.
 | `memoize(function)` | Remembers each answer so a recursive count runs once per argument. For recursion declare first: `late final int Function((String, int)) count;` then `count = memoize(...)`. Pass several values as a record. Lists are not equal by value, so join them into a string first. Use for counting arrangements (2023 day 12 springs, 2024 day 11 stones, 2024 day 19 towels). |
 | `Counter(items)` | How many times each item appears, like Python's `Counter`. A missing item counts 0. `add(item, n)`, `addItems(list)`, `total`. It is a `Map`, so `keys`, `entries` and `remove` work. Use for camel card hands (2023 day 7) and list similarity (2024 day 1). |
 | `counter.mostCommon(n)` | `(item, count)` records, highest count first; ties keep first-seen order. Leave out `n` for all of them. |
+| `counter.leastCommon(n)` | The same, lowest count first, such as the rarest IDs or letters. |
 | `DefaultMap<K, V>(() => [])` | A map that makes a value the first time a key is looked up, like Python's `defaultdict`. `map[key].add(x)` groups without checking first; `map[key] += 1` counts. `containsKey` never adds a key. |
 | `combinations(list, k)` | Every way to choose `k` items, ignoring order, in index order like Python. |
 | `permutations(list, [k])` | Every ordering of `k` items, or of all of them. Grows very fast; fine for up to about 10 items. |
