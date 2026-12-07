@@ -13,6 +13,7 @@ library;
 export 'package:collection/collection.dart';
 export 'package:fs_graphs/fs_graphs.dart';
 
+export 'collections.dart';
 export 'grid.dart';
 export 'iterables.dart';
 export 'math.dart';

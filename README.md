@@ -156,6 +156,22 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `interpolateAt` | Answers that grow like a polynomial: measure a few small steps, then jump to a huge one, such as garden plots reachable in 26501365 steps (2023 day 21). |
 
 
+### Counting and combinations
+
+`import 'package:aoc/collections.dart';`
+
+| Class or function | Problems it solves |
+| --- | --- |
+| `memoize` | Caches a slow recursive count so each sub-problem runs once (memoization, dynamic programming). Used for 2023 day 12 (damaged spring arrangements), 2024 day 11 (stones after 75 blinks) and 2024 day 19 (towel designs). |
+| `Counter` | Counts how often each item appears, like Python's `Counter`. Used to type camel card hands (2023 day 7), score list similarity (2024 day 1) and track lanternfish by timer (2021 day 6). |
+| `Counter.mostCommon` | Picks the most or least frequent item. Used for the most common letter in each column (2016 day 6). |
+| `DefaultMap` | A map that fills in a starting value, like Python's `defaultdict`. Used to group antennas by frequency (2024 day 8) and list each computer's connections (2024 day 23). |
+| `combinations` | Tries every group of a fixed size. Used to find two or three entries that sum to 2020 (2020 day 1). |
+| `permutations` | Tries every order of a few items. Used for the shortest route through every city (2015 day 9) and amplifier phase settings (2019 day 7). |
+| `pairs` | Compares every two things once. Used for galaxy distances (2023 day 11) and antenna antinodes (2024 day 8). |
+| `product` | Tries every mix of choices, one per slot (cartesian product). Used to try every operator between numbers (2024 day 7). |
+
+
 ### Other packages
 
 `package:aoc/aoc.dart` imports all of the above at once, plus [`package:collection`](https://pub.dev/packages/collection), which adds `groupBy`, `sum`, `sortedBy`, `HeapPriorityQueue` and collection equality. Dart 3 records, such as `(int, int)`, cover pairs and triplets.
