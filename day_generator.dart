@@ -247,14 +247,26 @@ import 'package:test/test.dart';
 import '../solutions/day$day.dart';
 
 // *******************************************************************
-// Fill out the variables below according to the puzzle description!
-// The test code should usually not need to be changed, apart from uncommenting
-// the puzzle tests for regression testing.
+// Fill in the answers below from the puzzle description. The test code
+// should not need to change. The puzzle input tests are skipped until their
+// answers are filled in; add them once solved to catch regressions.
 // *******************************************************************
 
 // The examples are read from input/aoc${day}_sample.txt, and for part 2 from
 // input/aoc${day}_sample2.txt when part 2 has its own example. Paste them in
 // from the puzzle text.
+
+// How to run, from the project folder:
+//
+// Tests:
+//   dart test test/day${day}_test.dart                          every test
+//   dart test test/day${day}_test.dart --name "Example Input"   examples only
+//   dart test test/day${day}_test.dart --name "Puzzle Input"    real input only
+//   dart test test/day${day}_test.dart --name "Example Input Part 1"
+//
+// The solution (runs the last day listed in main.dart; add -a for all):
+//   dart run main.dart --sample   on the examples
+//   dart run main.dart            on your puzzle input
 
 /// The solution for the FIRST PART's example, which is given by the puzzle.
 const _exampleSolutionPart1 = 0;
