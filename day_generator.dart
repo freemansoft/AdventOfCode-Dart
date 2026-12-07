@@ -133,7 +133,9 @@ session token. You can do so by deleting the file at $sessionTokenPath and
 restarting the generator.''');
       return;
     }
-    await response.pipe(File(dataPath).openWrite());
+    // `input/` may not exist yet: git doesn't keep empty folders.
+    final file = await File(dataPath).create(recursive: true);
+    await response.pipe(file.openWrite());
     print('Downloaded $dataPath');
   } catch (e) {
     print('Error loading file: $e');
