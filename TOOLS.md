@@ -25,16 +25,21 @@ Sections:
 
 | Tool | What it does |
 | --- | --- |
-| `dart run day_generator.dart <day>` | Creates `solutions/dayDD.dart` and `test/dayDD_test.dart`, adds the day to `solutions/index.dart` and to the `days` list in `main.dart`, and downloads your input to `input/aocDD.txt`, and creates an empty `input/aocDD_sample.txt` for the puzzle's example. Never overwrites a day you started; `--force-input` downloads the input again. Uses the latest event's year (this year from December, otherwise last year); add `--year 2024` for an older one. |
+| `dart run day_generator.dart <day>` | Creates `solutions/dayDD.dart` and `test/dayDD_test.dart`, adds the day to `solutions/index.dart` and to the `days` list in `main.dart`, and downloads your input to `input/aocDD.txt`, and creates `input/aocDD_examples.txt` for the puzzle's examples. Never overwrites a day you started; `--force-input` downloads the input again. Uses the latest event's year (this year from December, otherwise last year); add `--year 2024` for an older one. |
 | `getSessionToken()` | Asks for your adventofcode.com `session` cookie once and saves it in `.dart_tool/aoc/.session_token`. Delete that file when it expires. |
 | `GenericDay<T>` | Base class for each day. `T` is what `parseInput()` returns, such as `GenericDay<List<int>>` with `input.getInts()` or `GenericDay<Board<String>>` with `input.getBoard()`, so the solve methods get a typed value. Fill in `solvePart1()` and `solvePart2()`; `parseInput()` is optional. Answers are usually `int`; declare `String solvePart2()` for text answers like `co,de,ka,ta`. |
 | `GenericDay.input` | The day's `InputUtil`. |
-| `input/aocDD_sample.txt` | The puzzle's example, pasted in by you. Put a different part 2 example in `input/aocDD_sample2.txt`. Used by the day's tests and by `dart run main.dart --sample`. |
-| `GenericDay.useSampleInput(part:)` | Switches a day to its sample file. |
+| `input/aocDD_examples.txt` | Every example from the puzzle, each under a `>>> part 1: <answer>` line, pasted in by you. Any number per part. Each becomes its own test, and `dart run main.dart --sample` checks each with ✓ or ✗. A marker without an answer is skipped. |
+| `PuzzleExample` | One example from that file: `part`, `number`, `text`, `answer` (or `null`), `name` such as `Part 1 example 2`, and `isAnswer(result)`, which compares as text. `PuzzleExample.read(day)` and `PuzzleExample.parse(text)` give the list. |
+| `GenericDay.examples` | The day's examples from its examples file, or an empty list without one. |
+| `GenericDay.useExample(example)` | Switches a day's input to one example. Then `solvePart(example.part)` gives its answer. |
+| `GenericDay.solvePart(part)` | Calls `solvePart1()` or `solvePart2()` for part 1 or 2. |
+| `input/aocDD_sample.txt` | Older days' single example per part (`aocDD_sample2.txt` for part 2). Still read by `--sample` when a day has no examples file. |
+| `GenericDay.useSampleInput(part:)` | Switches an older day to its sample file. |
 | `GenericDay.inputForTesting = '...'` | Replaces the input with any text, for tests. |
 | `GenericDay.printSolutions()` | Solves both parts and prints each answer with how long it took. |
-| `dart run main.dart` | Runs the last day listed in `main.dart` on your real input. `-a` runs all of them; `-s` or `--sample` runs on the sample files instead. |
-| `test/dayDD_test.dart` | Fill in the example answers (the examples come from the sample files); add your real answers later to catch regressions. |
+| `dart run main.dart` | Runs the last day listed in `main.dart` on your real input. `-a` runs all of them; `-s` or `--sample` runs every example instead, with ✓ or ✗ against its answer. |
+| `test/dayDD_test.dart` | Runs one test per example in the examples file; add your real answers once solved to catch regressions. |
 
 ## Reading the input
 
@@ -53,7 +58,7 @@ Sections:
 | `getDigitBoard()` | The input as a `Board<int>` of single digits, for height maps. `unparsableValue:` replaces non-digits. |
 | `perLineToCells(lines, splitChars, convert)` | A grid: each line split on `splitChars` (`''` for one cell per character) and converted. Pass the result to `Board(field: ...)`. |
 | `getPerWhitespace()` | Every word or number, splitting on any run of spaces, tabs or newlines. |
-| `InputUtil.sample(day, part:)` | The example from `input/aocDD_sample.txt`, or `aocDD_sample2.txt` for part 2 when it exists. Says which file to fill in when it's missing or empty. |
+| `InputUtil.sample(day, part:)` | An older day's example from `input/aocDD_sample.txt`, or `aocDD_sample2.txt` for part 2 when it exists. Says which file to fill in when it's missing or empty. New days use `input/aocDD_examples.txt`; see `PuzzleExample`. |
 | `InputUtil.fromMultiLineString(text)` | An `InputUtil` built from a string, for tests. Its lines are split the same way as the input file. |
 
 The same parsing works on any string or list of lines, such as one line or one paragraph, as plain functions. These and `ParseUtil` are also available on their own with `import 'package:aoc/parsing.dart';`.

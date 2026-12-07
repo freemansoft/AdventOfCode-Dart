@@ -40,8 +40,10 @@ Usage: dart main.dart <command>
 Global Options:
   -h, --help    Show this help message
   -a, --all     Show all solutions
-  -s, --sample  Run on the examples in input/aocDD_sample.txt (and
-                aocDD_sample2.txt for part 2) instead of the real input
+  -s, --sample  Run on the examples in input/aocDD_examples.txt instead of
+                the real input, checking each against its answer. Days
+                without that file use aocDD_sample.txt (and
+                aocDD_sample2.txt for part 2)
 ''',
   );
 }

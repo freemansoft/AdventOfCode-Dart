@@ -9,7 +9,7 @@ Coding agents must not write code for any puzzle solution. Do not create, comple
 Agents may:
 
 - work on the general toolkit in `lib/`, which isn't tied to any one puzzle, and on tooling such as `day_generator.dart` and `main.dart`;
-- wire a day in without any puzzle logic, such as listing it in `main.dart` or pointing its test at the sample file;
+- wire a day in without any puzzle logic, such as listing it in `main.dart` or pointing its test at the examples file;
 - explain Dart, the toolkit, compiler errors and test failures;
 - point to which helper fits a kind of problem, without writing the solution.
 
@@ -37,7 +37,7 @@ The toolkit already covers most puzzle types. Before writing a grid walker, a se
 | `solutions/dayDD.dart` | One class per day extending `GenericDay`. |
 | `test/dayDD_test.dart` | Example and real answers for each day. Helper tests live beside them in `test/`. |
 | `input/aocDD.txt` | Puzzle inputs. Don't paste them into PRs or other public places. |
-| `input/aocDD_sample.txt` | The puzzle's example (`aocDD_sample2.txt` when part 2 differs). Day tests read it; `dart run main.dart --sample` runs on it. |
+| `input/aocDD_examples.txt` | Every example from the puzzle, each under a `>>> part N: answer` line. Day tests run one test per example; `dart run main.dart --sample` checks each. Older days have `input/aocDD_sample.txt` (and `aocDD_sample2.txt`) instead, which still work. |
 | `lib/aoc.dart` | Barrel that exports every module. |
 | `lib/<module>.dart` | One barrel per module, such as `grid`, `parsing` and `math`. List `lib/` to see them all. |
 | `lib/src/<module>/` | The code behind each barrel. |
@@ -47,7 +47,7 @@ The toolkit already covers most puzzle types. Before writing a grid walker, a se
 
 - `dart analyze` must report "No issues found!" (lints come from `very_good_analysis`).
 - `dart test` runs every test; `dart test test/<file>_test.dart` runs one file.
-- `dart run main.dart` runs the last day listed in `main.dart`; `-a` runs all of them, and `-s` / `--sample` uses the sample files instead of the real input.
+- `dart run main.dart` runs the last day listed in `main.dart`; `-a` runs all of them, and `-s` / `--sample` runs the examples instead of the real input.
 
 ## Adding a helper
 

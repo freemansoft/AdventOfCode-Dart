@@ -59,25 +59,38 @@ in the root of your directory.
 By default the main file will only show the last solution. If you want to see all of them, you can use the `-a` or `--all` flag.
 You can list all the command line arguments by using the `-h` or `--help` flag.
 
-### Real and sample input
+### Real input and examples
 
 Each day has two input files:
 
-- `input/aocDD.txt` is your puzzle input, downloaded by the generator.
-- `input/aocDD_sample.txt` is the small example from the puzzle text. The generator creates it empty; paste the example in. When part 2 has a different example, put it in `input/aocDD_sample2.txt`.
+- `input/aocDD.txt` is your puzzle input, downloaded by the generator, exactly as Advent of Code gives it.
+- `input/aocDD_examples.txt` holds every example from the puzzle text, with its answer. The generator creates it with instructions at the top. Paste each example under a marker line giving its part and answer:
+
+  ```text
+  >>> part 1: 16
+  obbvb
+  >>> part 1: 11
+  roygbv
+  >>> part 2: 33
+  obbvb
+  ```
+
+  A marker is a whole line: `>>> part `, the part number, then `:` and the answer. Add as many examples as the puzzle gives, and part 2's when it opens. A marker with no answer yet is skipped. Notes above the first marker are ignored.
 
 Switch between them without copying files:
 
 ```console
 dart run main.dart            # your real input
-dart run main.dart --sample   # the examples
+dart run main.dart --sample   # every example, with ✓ or ✗ against its answer
 ```
+
+Days made before the examples file existed have `input/aocDD_sample.txt` (and `aocDD_sample2.txt` for a different part 2 example) instead. Those still work: `--sample` and `useSampleInput()` read them when a day has no examples file.
 
 ### Tests
 
-A test file is automatically generated for each day. It contains tests for both parts of the example and the real input. The example tests read the sample files, so you paste each example only once.
+A test file is automatically generated for each day. Every example in `input/aocDD_examples.txt` becomes its own test, named like `Part 1 example 2`, so adding an example never means editing the test. The file also has tests for both parts of your real input.
 
-All you have to do is **fill out the answers given at the top of the test file.**
+All you have to do is **paste the examples with their answers, and fill in your real answers at the top of the test file once solved.**
 
 ---
 

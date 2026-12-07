@@ -11,8 +11,9 @@ import 'tool/session_token.dart';
 /// * adds the new day to `solutions/index.dart`, keeping it sorted,
 /// * adds the new day to the `days` list in `main.dart`, in day order,
 /// * downloads your puzzle input to `input/aocDD.txt`,
-/// * creates an empty `input/aocDD_sample.txt` to paste the puzzle's example
-///   into. Run on it with `dart run main.dart --sample`.
+/// * creates `input/aocDD_examples.txt` to paste the puzzle's examples
+///   into, each under a `>>> part N: answer` line. The day's tests check
+///   every one, and so does `dart run main.dart --sample`.
 ///
 /// Days can be done in any order, and it is safe to run again for a day you
 /// already started: existing solution and test files are never overwritten,
@@ -85,13 +86,13 @@ void main(List<String> arguments) async {
     await _downloadInput(year, dayNumber, dataPath);
   }
 
-  // An empty file for the puzzle's example, used by the day's tests and by
+  // The puzzle's examples and their answers, used by the day's tests and by
   // `dart run main.dart --sample`.
-  final samplePath = 'input/aoc${dayNumber}_sample.txt';
-  await _createIfMissing(samplePath, () => '');
+  final examplesPath = 'input/aoc${dayNumber}_examples.txt';
+  await _createIfMissing(examplesPath, () => _examplesTemplate(dayNumber!));
   print('''
-Paste the puzzle's example into $samplePath. If part 2 has a different
-example, put it in input/aoc${dayNumber}_sample2.txt.''');
+Paste each of the puzzle's examples into $examplesPath, under a
+`>>> part 1: <answer>` line, and part 2's the same way when it opens.''');
 
   print('All set, Good luck!');
 }
@@ -238,6 +239,26 @@ class Day$dayNumber extends GenericDay<List<String>> {
 ''';
 }
 
+String _examplesTemplate(String day) {
+  return '''
+Examples for day ${int.parse(day)}, checked by test/day${day}_test.dart and by
+`dart run main.dart --sample`.
+
+Paste each example from the puzzle under its own marker line, with the
+answer the puzzle gives after the colon, like this:
+
+  >>> part 1: 16
+  (the example, exactly as the puzzle shows it)
+
+Add as many examples as the puzzle gives. When part 2 opens, add its
+examples the same way under `>>> part 2: <answer>` lines; paste an example
+again to reuse it for part 2. A marker without an answer is skipped by the
+tests. Everything above the first marker, like these notes, is ignored.
+
+>>> part 1:
+''';
+}
+
 String _testTemplate(String day) {
   return '''
 // ignore_for_file: unnecessary_null_comparison
@@ -247,14 +268,13 @@ import 'package:test/test.dart';
 import '../solutions/day$day.dart';
 
 // *******************************************************************
-// Fill in the answers below from the puzzle description. The test code
-// should not need to change. The puzzle input tests are skipped until their
-// answers are filled in; add them once solved to catch regressions.
+// The examples and their answers live in input/aoc${day}_examples.txt: paste
+// each one from the puzzle under a `>>> part 1: <answer>` line. Every example
+// there becomes its own test, so this file doesn't change when you add one.
+//
+// Fill in the puzzle input answers below once solved. Those tests are
+// skipped until then, and catch regressions afterwards.
 // *******************************************************************
-
-// The examples are read from input/aoc${day}_sample.txt, and for part 2 from
-// input/aoc${day}_sample2.txt when part 2 has its own example. Paste them in
-// from the puzzle text.
 
 // How to run, from the project folder:
 //
@@ -263,16 +283,11 @@ import '../solutions/day$day.dart';
 //   dart test test/day${day}_test.dart --name "Example Input"   examples only
 //   dart test test/day${day}_test.dart --name "Puzzle Input"    real input only
 //   dart test test/day${day}_test.dart --name "Example Input Part 1"
+//   dart test test/day${day}_test.dart --name "Part 1 example 2"  one example
 //
 // The solution (runs the last day listed in main.dart; add -a for all):
-//   dart run main.dart --sample   on the examples
+//   dart run main.dart --sample   on the examples, with ✓ or ✗ for each
 //   dart run main.dart            on your puzzle input
-
-/// The solution for the FIRST PART's example, which is given by the puzzle.
-const _exampleSolutionPart1 = 0;
-
-/// The solution for the SECOND PART's example, which is given by the puzzle.
-const _exampleSolutionPart2 = 0;
 
 /// The actual solution for the FIRST PART of the puzzle, based on your input.
 /// This can only be filled out after you have solved the puzzle and is used
@@ -290,14 +305,26 @@ void main() {
   group(
     'Day $day - Example Input',
     () {
-      test('Part 1', () {
-        final day = Day$day()..useSampleInput();
-        expect(day.solvePart1(), _exampleSolutionPart1);
-      });
-      test('Part 2', () {
-        final day = Day$day()..useSampleInput(part: 2);
-        expect(day.solvePart2(), _exampleSolutionPart2);
-      });
+      final examples = Day$day().examples;
+      if (examples.isEmpty) {
+        test(
+          'Examples',
+          skip: 'Paste the examples into input/aoc${day}_examples.txt',
+          () {},
+        );
+      }
+      for (final example in examples) {
+        test(
+          example.name,
+          skip: example.answer == null
+              ? 'No answer after its >>> part line yet'
+              : false,
+          () {
+            final day = Day$day()..useExample(example);
+            expect('\${day.solvePart(example.part)}', example.answer);
+          },
+        );
+      }
     },
   );
   group(
