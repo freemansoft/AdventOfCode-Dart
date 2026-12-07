@@ -6,20 +6,31 @@ import 'tool/session_token.dart';
 /// Creates the files for a new puzzle day.
 ///
 /// Run `dart run day_generator.dart <day>`, or leave out the day to be asked
-/// for it. This:
+/// for it. Add `--year <year>` for an older event. This:
 /// * creates `solutions/dayDD.dart` from a template extending `GenericDay`,
 /// * creates `test/dayDD_test.dart` with slots for the examples and answers,
 /// * adds the new day to `solutions/index.dart`,
 /// * downloads your puzzle input to `input/aocDD.txt`.
 ///
-/// The year is set by the `year` constant below and must be changed each
-/// year. Downloading needs your session token; see `getSessionToken`.
-void main(List<String?> args) async {
-  const year = '2024';
-  final session = getSessionToken();
+/// The year defaults to the latest event: this year from December on,
+/// otherwise last year. Downloading needs your session token; see
+/// `getSessionToken`.
+void main(List<String> arguments) async {
+  final args = <String>[];
+  var year = _latestEventYear(DateTime.now());
+  for (var i = 0; i < arguments.length; i++) {
+    final argument = arguments[i];
+    if (argument == '--year' && i + 1 < arguments.length) {
+      year = int.parse(arguments[++i]);
+    } else if (argument.startsWith('--year=')) {
+      year = int.parse(argument.substring('--year='.length));
+    } else {
+      args.add(argument);
+    }
+  }
 
   if (args.length > 1) {
-    print('Please call with: <dayNumber>');
+    print('Please call with: <dayNumber> [--year <year>]');
     return;
   }
 
@@ -37,11 +48,13 @@ void main(List<String?> args) async {
     dayNumber = int.parse(input).toString().padLeft(2, '0');
     // input from CLI call
   } else {
-    dayNumber = int.parse(args[0]!).toString().padLeft(2, '0');
+    dayNumber = int.parse(args[0]).toString().padLeft(2, '0');
   }
 
+  final session = getSessionToken();
+
   // inform user
-  print('Creating day: $dayNumber');
+  print('Creating day: $dayNumber of $year');
 
   // Create lib file
   final dayFileName = 'day$dayNumber.dart';
@@ -106,6 +119,11 @@ You can do so by deleting the file at $sessionTokenPath and restarting the gener
 
   print('All set, Good luck!');
 }
+
+/// The year of the most recent Advent of Code event on [now]: puzzles start
+/// on 1 December, so before December the latest event is last year's.
+int _latestEventYear(DateTime now) =>
+    now.month == DateTime.december ? now.year : now.year - 1;
 
 String _dayTemplate(String dayNumber) {
   return '''

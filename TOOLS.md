@@ -25,7 +25,7 @@ Sections:
 
 | Tool | What it does |
 | --- | --- |
-| `dart run day_generator.dart <day>` | Creates `solutions/dayDD.dart` and `test/dayDD_test.dart`, adds the day to `solutions/index.dart`, and downloads your input to `input/aocDD.txt`. Change the `year` constant at the top each year. |
+| `dart run day_generator.dart <day>` | Creates `solutions/dayDD.dart` and `test/dayDD_test.dart`, adds the day to `solutions/index.dart`, and downloads your input to `input/aocDD.txt`. Uses the latest event's year (this year from December, otherwise last year); add `--year 2024` for an older one. |
 | `getSessionToken()` | Asks for your adventofcode.com `session` cookie once and saves it in `.dart_tool/aoc/.session_token`. Delete that file when it expires. |
 | `GenericDay` | Base class for each day. Fill in `parseInput()`, `solvePart1()` and `solvePart2()`. Answers are usually `int`; declare `String solvePart2()` for text answers like `co,de,ka,ta`. |
 | `GenericDay.input` | The day's `InputUtil`. |
