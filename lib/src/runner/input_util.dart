@@ -1,6 +1,6 @@
-// Search terms: input file, read input, puzzle input, example input, test
-// input, lines, words, numbers, integers, paragraphs, blank line, split,
-// comma separated, grid of characters.
+// Search terms: input file, read input, puzzle input, example input, sample
+// input, sample file, aocDD_sample.txt, test input, lines, words, numbers,
+// integers, paragraphs, blank line, split, comma separated, grid of characters.
 
 import 'dart:io';
 
@@ -11,8 +11,10 @@ import 'package:aoc/src/parsing/text.dart';
 /// Use it for reading any day's input file, or the example input in tests,
 /// and splitting it into lines, words, numbers, paragraphs or a grid.
 ///
-/// Reads `input/aocDD.txt`, where `DD` is the two digit day number. Tests
-/// use [InputUtil.fromMultiLineString] with the example from the puzzle.
+/// Reads `input/aocDD.txt`, where `DD` is the two digit day number, or with
+/// [InputUtil.sample] the puzzle's example from `input/aocDD_sample.txt`.
+/// Tests can also pass an example directly with
+/// [InputUtil.fromMultiLineString].
 class InputUtil {
   /// The input for [day], read from `input/aocDD.txt` the first time it is
   /// used.
@@ -20,7 +22,23 @@ class InputUtil {
   /// Creating one never touches the file, so a test can replace the input
   /// with an example even when the input file is missing. A missing file
   /// throws a `PathNotFoundException` only when the input is actually read.
-  InputUtil(int day) : _path = _createInputPath(day);
+  InputUtil(int day) : _path = (() => inputPath(day));
+
+  /// The example input for [day], read from `input/aocDD_sample.txt` the
+  /// first time it is used.
+  ///
+  /// Use it for running a solution on the small example from the puzzle
+  /// text instead of the real input, without copying files back and forth.
+  /// Paste the example into the sample file once; the generator creates it
+  /// empty.
+  ///
+  /// For [part] 2, reads `input/aocDD_sample2.txt` when it exists, for
+  /// puzzles whose second part has its own example, and otherwise the same
+  /// file as part 1. Reading throws a [StateError] naming the file when it
+  /// is missing or empty.
+  InputUtil.sample(int day, {int part = 1})
+    : _path = (() => samplePath(day, part: part)),
+      _isSample = true;
 
   /// The input given directly as [input], usually the example from the
   /// puzzle text, for tests.
@@ -41,20 +59,43 @@ class InputUtil {
     : _path = null,
       _inputAsString = input;
 
-  /// The file to read, or `null` when built from a string.
-  final String? _path;
+  /// Finds the file to read, or `null` when built from a string. Called
+  /// only when the input is first read.
+  final String Function()? _path;
+
+  /// Whether this reads an example file rather than the real input.
+  bool _isSample = false;
 
   // Filled in on first use.
   String? _inputAsString;
   List<String>? _inputAsList;
 
-  static String _createInputPath(int day) {
-    final dayString = day.toString().padLeft(2, '0');
-    return './input/aoc$dayString.txt';
+  /// The real input file for [day]: `input/aocDD.txt`.
+  static String inputPath(int day) => './input/aoc${_twoDigits(day)}.txt';
+
+  /// The example input file for [day]: `input/aocDD_sample.txt`, or for
+  /// [part] 2 `input/aocDD_sample2.txt` when that file exists.
+  static String samplePath(int day, {int part = 1}) {
+    final base = './input/aoc${_twoDigits(day)}_sample';
+    if (part == 2 && File('${base}2.txt').existsSync()) return '${base}2.txt';
+    return '$base.txt';
   }
 
+  static String _twoDigits(int day) => day.toString().padLeft(2, '0');
+
   /// Returns input as one String.
-  String get asString => _inputAsString ??= File(_path!).readAsStringSync();
+  String get asString => _inputAsString ??= _read(_path!());
+
+  String _read(String path) {
+    final file = File(path);
+    if (_isSample && (!file.existsSync() || file.readAsStringSync().isEmpty)) {
+      throw StateError(
+        '$path is missing or empty: paste the example from the puzzle '
+        'into it',
+      );
+    }
+    return file.readAsStringSync();
+  }
 
   /// Reads the entire input contents as lines of text. See [splitLines].
   List<String> getPerLine() => _inputAsList ??= splitLines(asString);

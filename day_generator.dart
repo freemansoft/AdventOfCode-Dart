@@ -9,7 +9,9 @@ import 'tool/session_token.dart';
 /// * creates `solutions/dayDD.dart` from a template extending `GenericDay`,
 /// * creates `test/dayDD_test.dart` with slots for the examples and answers,
 /// * adds the new day to `solutions/index.dart`, keeping it sorted,
-/// * downloads your puzzle input to `input/aocDD.txt`.
+/// * downloads your puzzle input to `input/aocDD.txt`,
+/// * creates an empty `input/aocDD_sample.txt` to paste the puzzle's example
+///   into. Run on it with `dart run main.dart --sample`.
 ///
 /// Days can be done in any order, and it is safe to run again for a day you
 /// already started: existing solution and test files are never overwritten,
@@ -80,6 +82,14 @@ void main(List<String> arguments) async {
   } else {
     await _downloadInput(year, dayNumber, dataPath);
   }
+
+  // An empty file for the puzzle's example, used by the day's tests and by
+  // `dart run main.dart --sample`.
+  final samplePath = 'input/aoc${dayNumber}_sample.txt';
+  await _createIfMissing(samplePath, () => '');
+  print('''
+Paste the puzzle's example into $samplePath. If part 2 has a different
+example, put it in input/aoc${dayNumber}_sample2.txt.''');
 
   print('All set, Good luck!');
 }
@@ -190,20 +200,9 @@ import '../solutions/day$day.dart';
 // the puzzle tests for regression testing.
 // *******************************************************************
 
-/// Paste in the small example that is given for the FIRST PART of the puzzle.
-/// It will be evaluated against the `_exampleSolutionPart1` below.
-/// Make sure to respect the multiline string format to avoid additional
-/// newlines at the end.
-const _exampleInput1 = \'''
-\''';
-
-/// Paste in the small example that is given for the SECOND PART of the puzzle.
-/// It will be evaluated against the `_exampleSolutionPart2` below.
-///
-/// In case the second part uses the same example, uncomment below line instead:
-// const _exampleInput2 = _exampleInput1;
-const _exampleInput2 = \'''
-\''';
+// The examples are read from input/aoc${day}_sample.txt, and for part 2 from
+// input/aoc${day}_sample2.txt when part 2 has its own example. Paste them in
+// from the puzzle text.
 
 /// The solution for the FIRST PART's example, which is given by the puzzle.
 const _exampleSolutionPart1 = 0;
@@ -228,11 +227,11 @@ void main() {
     'Day $day - Example Input',
     () {
       test('Part 1', () {
-        final day = Day$day()..inputForTesting = _exampleInput1;
+        final day = Day$day()..useSampleInput();
         expect(day.solvePart1(), _exampleSolutionPart1);
       });
       test('Part 2', () {
-        final day = Day$day()..inputForTesting = _exampleInput2;
+        final day = Day$day()..useSampleInput(part: 2);
         expect(day.solvePart2(), _exampleSolutionPart2);
       });
     },

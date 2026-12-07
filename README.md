@@ -59,11 +59,25 @@ in the root of your directory.
 By default the main file will only show the last solution. If you want to see all of them, you can use the `-a` or `--all` flag.
 You can list all the command line arguments by using the `-h` or `--help` flag.
 
+### Real and sample input
+
+Each day has two input files:
+
+- `input/aocDD.txt` is your puzzle input, downloaded by the generator.
+- `input/aocDD_sample.txt` is the small example from the puzzle text. The generator creates it empty; paste the example in. When part 2 has a different example, put it in `input/aocDD_sample2.txt`.
+
+Switch between them without copying files:
+
+```console
+dart run main.dart            # your real input
+dart run main.dart --sample   # the examples
+```
+
 ### Tests
 
-A test file is automatically generated for each day. It contains tests for both parts of the example and the real input.
+A test file is automatically generated for each day. It contains tests for both parts of the example and the real input. The example tests read the sample files, so you paste each example only once.
 
-All you have to do is **fill out the variables given at the top of the test file.**
+All you have to do is **fill out the answers given at the top of the test file.**
 
 ---
 
