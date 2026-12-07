@@ -1,12 +1,23 @@
 // Ranges of whole numbers that can be split, shifted and merged without
 // listing every number in them.
+//
+// Search terms: interval, intervals, range, ranges, span, spans, overlap,
+// intersection, intersect, union, merge intervals, merge ranges, split range,
+// subtract, difference, shift, offset, map ranges, seeds, almanac, coverage,
+// covered count, gaps, too many numbers to list, billions of numbers.
 
 import 'package:meta/meta.dart';
 
 /// The whole numbers from [start] up to, but not including, [end].
 ///
-/// Lets a puzzle work with huge spans of numbers, such as billions of seeds,
-/// by moving the two ends around instead of every value:
+/// Use it for:
+///
+/// * an interval, range or span with too many numbers to list, moved by
+///   its two ends, such as 2023 day 5, billions of seeds through maps.
+/// * interval overlap, containment and intersection checks, such as
+///   2022 day 4, comparing the sections two elves must clean.
+///
+/// Three ways to make the same range:
 ///
 /// * `IntRange(3, 7)` holds `3, 4, 5, 6`
 /// * `IntRange.inclusive(3, 6)` is the same range
@@ -81,6 +92,10 @@ class IntRange implements Comparable<IntRange> {
 
   /// The parts of this range not in [other], lowest first.
   ///
+  /// Use it to subtract one interval from another (range difference) and
+  /// keep the rest, such as 2023 day 5, where seeds outside a map line pass
+  /// through unchanged.
+  ///
   /// Gives 0, 1 or 2 non-empty pieces:
   ///
   /// * `IntRange(0, 10).subtract(IntRange(3, 5))` is `[0, 3)` and `[5, 10)`
@@ -107,7 +122,9 @@ class IntRange implements Comparable<IntRange> {
   /// * `IntRange(0, 10).splitAt(4)` is `([0, 4), [4, 10))`
   /// * `IntRange(0, 10).splitAt(0)` is `(null, [0, 10))`
   ///
-  /// Handy for rules like `x < 1351` that send part of a range each way.
+  /// Use it to split a range or interval on a rule like `x < 1351` that
+  /// sends part each way, such as 2023 day 19, counting every part rating a
+  /// workflow accepts.
   (IntRange?, IntRange?) splitAt(int value) => (
     value > start && !isEmpty
         ? IntRange(start, value < end ? value : end)
@@ -148,6 +165,13 @@ class IntRange implements Comparable<IntRange> {
 
 /// [ranges] sorted, with overlapping and touching ranges joined into one.
 ///
+/// Use it for:
+///
+/// * merging intervals into their union to count coverage, such as
+///   2022 day 15, the squares in one row where no beacon can be.
+/// * finding gaps between merged ranges, such as 2016 day 20, the lowest
+///   IP address no firewall rule blocks.
+///
 /// Empty ranges are dropped. The pieces no longer overlap, so the total
 /// covered = sum of lengths:
 ///
@@ -155,7 +179,7 @@ class IntRange implements Comparable<IntRange> {
 /// * `[1, 3)` and `[5, 7)` stay apart
 ///
 /// `mergeRanges(ranges).fold(0, (sum, r) => sum + r.length)` counts the
-/// numbers covered by any of the ranges, such as beacon free squares.
+/// numbers covered by any of the ranges.
 List<IntRange> mergeRanges(Iterable<IntRange> ranges) {
   final sorted = ranges.where((range) => !range.isEmpty).toList()..sort();
   final merged = <IntRange>[];
@@ -177,8 +201,10 @@ List<IntRange> mergeRanges(Iterable<IntRange> ranges) {
 
 /// A rule that moves the numbers in [source] by [offset].
 ///
-/// One line of an almanac map: `RangeShift(source: IntRange(98, 100),
-/// offset: -48)` sends 98 to 50 and 99 to 51.
+/// Use it for one line of a map ranges puzzle (shift a range by an
+/// offset), such as a 2023 day 5 almanac map, where
+/// `RangeShift(source: IntRange(98, 100), offset: -48)` sends 98 to 50 and
+/// 99 to 51.
 @immutable
 class RangeShift {
   /// A rule moving the numbers in [source] by [offset].
@@ -217,6 +243,10 @@ class RangeShift {
 }
 
 /// [ranges] after one round of [shifts], merged with [mergeRanges].
+///
+/// Use it to map ranges through a chain of maps when there are too many
+/// numbers to list, such as 2023 day 5, following seed ranges through the
+/// almanac to the lowest location.
 ///
 /// Each part of an input range inside a shift's source moves by that
 /// shift's offset; parts inside no source pass through unchanged. Each part

@@ -173,6 +173,20 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `product` | Tries every mix of choices, one per slot (cartesian product). Used to try every operator between numbers (2024 day 7). |
 
 
+### Ranges of numbers
+
+`import 'package:aoc/ranges.dart';`
+
+| Class or function | Problems it solves |
+| --- | --- |
+| `IntRange` | An interval, range or span with too many numbers to list, moved by its two ends, such as 2023 day 5, billions of seeds through maps. Also checks overlap, containment and intersection, such as 2022 day 4, comparing the sections two elves must clean. |
+| `IntRange.splitAt` | Splits a range on a rule like `x < 1351` that sends part each way, such as 2023 day 19, counting every part rating a workflow accepts. |
+| `IntRange.subtract` | Subtracts one interval from another and keeps the rest, such as 2023 day 5, where seeds outside a map line pass through unchanged. |
+| `mergeRanges` | Merges intervals into their union to count coverage, such as 2022 day 15, the squares in one row where no beacon can be. Also finds gaps between merged ranges, such as 2016 day 20, the lowest IP address no firewall rule blocks. |
+| `RangeShift` | One line of a map ranges puzzle that shifts a range by an offset, such as a 2023 day 5 almanac map. |
+| `applyShifts` | Maps ranges through a chain of maps when there are too many numbers to list, such as 2023 day 5, following seed ranges through the almanac to the lowest location. |
+
+
 ### Other packages
 
 `package:aoc/aoc.dart` imports all of the above at once, plus [`package:collection`](https://pub.dev/packages/collection), which adds `groupBy`, `sum`, `sortedBy`, `HeapPriorityQueue` and collection equality. Dart 3 records, such as `(int, int)`, cover pairs and triplets.
