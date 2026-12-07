@@ -274,6 +274,7 @@ This repo's own sequences, also available alone with `import 'package:aoc/iterab
 | `range(stop)`, `range(start, stop, step)` | `int`s from `start` up to, but not including, `stop`, like Python. A negative `step` counts down: `range(10, 0, -3)` is `10, 7, 4, 1`. |
 | `cycle(list)` | Repeats a list forever, such as turns that start over when they run out. Stop with `take` or `elementAt`. |
 | `pairwise(list)` | Each item paired with the next: `pairwise([1, 4, 9])` is `(1, 4), (4, 9)`, like Python's `itertools.pairwise`. For every pair use `pairs`. |
+| `windows(list, size)` | Every run of `size` neighbouring items, sliding by one: `windows([1, 2, 3, 4], 3)` is `[1, 2, 3], [2, 3, 4]`. Use for rolling sums or n characters in a row. |
 | `iterate(seed, next)` | `seed`, `next(seed)`, `next(next(seed))`... forever. `iterate(state, step).elementAt(100)` is a simulation after 100 steps. |
 | `extent(list)` | `(min:, max:)` in one pass, such as a bounding box. |
 
