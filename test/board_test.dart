@@ -277,4 +277,73 @@ void main() {
       expect(square.compareTo(const AbsoluteCoordinate(row: 3, col: 4)), 0);
     });
   });
+
+  group('Board searching', () {
+    final maze = Board<String>(
+      field: [
+        'S.#'.split(''),
+        '#..'.split(''),
+        '.#E'.split(''),
+      ],
+    );
+    const start = AbsoluteCoordinate(row: 0, col: 0);
+    const end = AbsoluteCoordinate(row: 2, col: 2);
+
+    test('reads and writes squares with []', () {
+      final copy = maze.copy();
+      expect(copy[end], 'E');
+      copy[end] = 'X';
+      expect(copy[end], 'X');
+      expect(maze[end], 'E');
+    });
+
+    test('finds neighbours on the board only', () {
+      expect(maze.adjacent(start), [
+        const AbsoluteCoordinate(row: 0, col: 1),
+        const AbsoluteCoordinate(row: 1, col: 0),
+      ]);
+      expect(maze.neighbours(start), hasLength(3));
+      expect(maze.adjacentWhere(start, '#'), [
+        const AbsoluteCoordinate(row: 1, col: 0),
+      ]);
+      expect(maze.neighboursWhere(end, '#'), hasLength(1));
+      expect(maze.adjacentWhere(start, 'Q'), isEmpty);
+    });
+
+    test('edges feed breadthFirstSearch', () {
+      final result = breadthFirstSearch(
+        [start],
+        maze.edges((_, to) => to != '#'),
+        isGoal: (square) => square == end,
+      );
+      expect(result.goalDistance, 4);
+      expect(result.pathTo(end), hasLength(5));
+    });
+
+    test('diagonal edges take shortcuts', () {
+      final result = breadthFirstSearch(
+        [start],
+        maze.edges((_, to) => to != '#', diagonals: true),
+        isGoal: (square) => square == end,
+      );
+      expect(result.goalDistance, 2);
+    });
+
+    test('weightedEdges feed dijkstra', () {
+      final heat = IntegerBoard.fromString('19\n11');
+      final result = dijkstra(
+        [start],
+        heat.weightedEdges((_, to) => to),
+        isGoal: (square) => square == const AbsoluteCoordinate(row: 1, col: 1),
+      );
+      expect(result.goalDistance, 2);
+    });
+
+    test('weightedEdges skips moves with no cost', () {
+      final edges = maze.weightedEdges((_, to) => to == '#' ? null : 1);
+      expect(edges(start).map((edge) => edge.$1), [
+        const AbsoluteCoordinate(row: 0, col: 1),
+      ]);
+    });
+  });
 }

@@ -14,7 +14,9 @@ export 'package:collection/collection.dart';
 export 'package:fs_graphs/fs_graphs.dart';
 export 'package:quiver/core.dart';
 export 'package:quiver/iterables.dart';
-export 'package:quiver/strings.dart';
+// quiver's isEmpty and isNotEmpty clash with package:test's matchers, and
+// String already has both as getters.
+export 'package:quiver/strings.dart' hide isEmpty, isNotEmpty;
 
 export 'grid.dart';
 export 'parsing.dart';

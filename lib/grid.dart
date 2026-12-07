@@ -6,6 +6,7 @@ library;
 
 export 'src/grid/board.dart';
 export 'src/grid/coordinate.dart';
+export 'src/grid/direction.dart';
 export 'src/grid/integer_board.dart';
 export 'src/grid/movement.dart';
 export 'src/grid/square_rules.dart';
