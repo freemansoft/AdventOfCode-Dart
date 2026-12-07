@@ -18,6 +18,7 @@ Sections:
 - [Math and sequences](#math-and-sequences)
 - [Counting and combinations](#counting-and-combinations)
 - [Ranges of numbers](#ranges-of-numbers)
+- [Geometry](#geometry)
 - [Gotchas](#gotchas)
 - [Not available yet](#not-available-yet)
 
@@ -341,6 +342,46 @@ For puzzles that map or split huge spans of numbers without listing every value,
 | `RangeShift(source: ..., offset: ...)` | A rule moving the numbers in `source` by `offset`. `RangeShift.fromAlmanac(dest, src, length)` reads a 2023 day 5 map line. |
 | `applyShifts(ranges, shifts)` | One map step: parts inside a shift's source move by its offset, the rest pass through, and the result is merged. Call once per map; the lowest answer is then `result.first.start`. Assumes the sources don't overlap. |
 
+## Geometry
+
+Also available alone with `import 'package:aoc/geometry.dart';`.
+
+### Polygons
+
+For "how many tiles are inside this loop" puzzles. Pass the corners in order around the loop as `AbsoluteCoordinate`s; the edge from the last corner back to the first is implied.
+
+| Tool | What it does |
+| --- | --- |
+| `twiceArea(corners)` | Twice the enclosed area (shoelace formula), so it stays a whole number. Either direction round works. |
+| `polygonArea(corners)` | The enclosed area as a `double`, measured corner point to corner point. |
+| `boundaryPoints(corners)` | How many grid points lie on the edges. Diagonal edges work too. |
+| `interiorPoints(corners)` | How many grid points lie strictly inside (Pick's theorem). For a pipe loop (2023 day 10) this is the enclosed squares. |
+| `interiorPoints(c) + boundaryPoints(c)` | A dug out lagoon including its trench (2023 day 18). |
+
+### 3D points and boxes
+
+| Tool | What it does |
+| --- | --- |
+| `Point3(x, y, z)` / `Point3.parse('1,2,3')` | A point in 3D. Works as a `Set` member or `Map` key. `+`, `-` and `* n` do arithmetic; `toString()` gives `1,2,3`. |
+| `manhattanDistanceTo(other)` | Steps along the axes to another point. |
+| `neighbours` | The 6 points sharing a face, such as for counting exposed lava faces (2022 day 18). |
+| `Box3(a, b)` / `Box3.parse('1,0,1~1,2,1')` | A box of points with both corners included, like a brick in 2023 day 22. The corners can be given in either order; `min` and `max` are sorted. |
+| `contains(point)` / `overlaps(box)` | Whether a point is in the box, or two boxes share a point. |
+| `intersection(box)` | The shared box, or `null`. |
+| `volume` / `points` | How many points the box holds, and each of them. |
+| `shift(offset)` | The box moved: `brick.shift(Point3(0, 0, -1))` drops it one step. |
+
+### Exact arithmetic and equations
+
+For answers where `double` rounding goes wrong.
+
+| Tool | What it does |
+| --- | --- |
+| `Fraction(numerator, denominator)` / `Fraction.fromInt(3, 4)` | An exact fraction over `BigInt`, always in lowest terms: `Fraction.fromInt(2, -4) == Fraction.fromInt(-1, 2)`. `+ - * /`, unary `-`, `<` and `compareTo` work; dividing by 0 throws. |
+| `isInteger` / `toInt()` / `toBigInt()` / `toDouble()` | Whether it is a whole number, and conversions. `toInt()` throws unless it is a whole number that fits an `int`. |
+| `solveLinearInts(rows)` / `solveLinearSystem(rows)` | Solves n equations in n unknowns, each row being the coefficients then the right hand side. A claw machine (2024 day 13) is `solveLinearInts([[94, 22, 8400], [34, 67, 5400]])`, giving `[80, 40]`. Returns `null` when there is no single answer. |
+| `intersectPaths(p1, v1, p2, v2)` | Where the 2D paths `p + t * v` cross, as `(x:, y:, t1:, t2:)` fractions, or `null` when parallel. Check `t1 >= Fraction.zero` for "in the future" (2023 day 24). |
+
 ## Gotchas
 
 - **`sortedBy` with `int` keys:** write `sortedBy<num>(...)`, because `int` is `Comparable<num>` rather than `Comparable<int>`.
@@ -349,7 +390,4 @@ For puzzles that map or split huge spans of numbers without listing every value,
 
 Puzzle types from 2023 and 2024 that still need writing by hand:
 
-- Polygon area (shoelace formula) and Pick's theorem.
-- 3D positions and box overlap.
-- Line intersection and solving equations exactly.
-- Minimum cut of a graph (Stoer–Wagner).
+- Minimum cut of a graph (Stoer–Wagner). Written in fs_graphs ([fs-dart-tools#2](https://github.com/freemansoft/fs-dart-tools/pull/2)); available here once that merges and the `fs_graphs` ref in `pubspec.yaml` is updated.
