@@ -99,9 +99,9 @@ A helper class for 2D data, as often present in AoC. Any data can be represented
 
 ### Helper Packages
 
-**Tuple** enables operations on pairs/triplets etc of any type. Absolutely needed for most of the puzzles.
 **Collection** provides many methods for ...collections... Most importantly, a `groupBy` and a collection equality interface.
-**Quiver** is an awesome toolbox of helper methods for Dart. We mostly use `/iterables` (similar to Pythons `itertools`).
+**fs_graphs** provides breadth first search, Dijkstra, A\*, longest path and cliques.
+Dart 3 records, such as `(int, int)`, cover pairs and triplets, and `range`, `cycle`, `iterate` and `extent` come from this repo. See [TOOLS.md](TOOLS.md).
 
 ## Contributing
 

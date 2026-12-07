@@ -346,4 +346,18 @@ void main() {
       ]);
     });
   });
+
+  test('minValue and maxValue', () {
+    final numbers = IntegerBoard.fromString('52\n91');
+    expect(numbers.minValue, 1);
+    expect(numbers.maxValue, 9);
+    final letters = Board<String>(
+      field: [
+        ['m', 'c'],
+        ['x', 'a'],
+      ],
+    );
+    expect(letters.minValue, 'a');
+    expect(letters.maxValue, 'x');
+  });
 }

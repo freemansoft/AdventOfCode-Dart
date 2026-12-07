@@ -2,7 +2,6 @@
 
 import 'package:aoc/src/grid/coordinate.dart';
 import 'package:fs_graphs/fs_graphs.dart';
-import 'package:quiver/iterables.dart';
 
 /// A callback that takes a [Coordinate]
 typedef VoidFieldCallback = void Function(AbsoluteCoordinate position);
@@ -104,11 +103,16 @@ class Board<T> {
   /// Returns the whole column with given column index.
   Iterable<T> getColumn(int column) => board.map((row) => row[column]);
 
-  /// Returns the minimum value in this field.
-  T get minValue => min<T>(board.expand((element) => element))!;
+  /// Returns the minimum value in this field. `T` must be [Comparable].
+  T get minValue => _values.reduce((a, b) => _compare(a, b) <= 0 ? a : b);
 
-  /// Returns the maximum value in this field.
-  T get maxValue => max<T>(board.expand((element) => element))!;
+  /// Returns the maximum value in this field. `T` must be [Comparable].
+  T get maxValue => _values.reduce((a, b) => _compare(a, b) >= 0 ? a : b);
+
+  Iterable<T> get _values => board.expand((row) => row);
+
+  static int _compare(Object? a, Object? b) =>
+      (a! as Comparable<Object?>).compareTo(b);
 
   /// Executes the given callback for every position on this field.
   void forEach(VoidFieldCallback callback) {
