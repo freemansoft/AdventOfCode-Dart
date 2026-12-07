@@ -112,8 +112,11 @@ Future<void> _addToIndex(File index, String fileName) async {
 Future<void> _downloadInput(int year, String dayNumber, String dataPath) async {
   final session = getSessionToken();
   print('Loading input from adventofcode.com...');
+  // Closed in `finally`: an open client keeps its connection alive, and the
+  // program would wait for it to time out before exiting.
+  final client = HttpClient();
   try {
-    final request = await HttpClient().getUrl(
+    final request = await client.getUrl(
       Uri.parse(
         'https://adventofcode.com/$year/day/${int.parse(dayNumber)}/input',
       ),
@@ -121,6 +124,7 @@ Future<void> _downloadInput(int year, String dayNumber, String dataPath) async {
     request.cookies.add(Cookie('session', session));
     final response = await request.close();
     if (response.statusCode != 200) {
+      await response.drain<void>();
       print('''
 Received status code ${response.statusCode} from server.
 
@@ -133,6 +137,8 @@ restarting the generator.''');
     print('Downloaded $dataPath');
   } catch (e) {
     print('Error loading file: $e');
+  } finally {
+    client.close();
   }
 }
 
