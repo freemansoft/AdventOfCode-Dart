@@ -1,8 +1,11 @@
-// Number ranges, endless sequences and min/max in one pass.
+// Number ranges, endless sequences, neighbouring pairs and min/max in one
+// pass.
 //
 // Search terms: range, for loop, count up, count down, Python range,
 // itertools.cycle, itertools.count, repeat forever, wrap around, iterate,
-// simulation, steps, generations, generator, min, max, minmax, bounding box.
+// simulation, steps, generations, generator, min, max, minmax, bounding box,
+// pairwise, itertools.pairwise, consecutive, adjacent, neighbours, previous
+// and next, sliding window, differences, increasing, decreasing.
 
 /// The whole numbers from 0 up to, but not including, [startOrStop]; or,
 /// with [stop], from [startOrStop] up to [stop], counting by [step].
@@ -46,6 +49,29 @@ Iterable<T> cycle<T>(Iterable<T> items) sync* {
   if (list.isEmpty) return;
   while (true) {
     yield* list;
+  }
+}
+
+/// Each item of [items] paired with the one after it: `pairwise([1, 4, 9])`
+/// is `(1, 4), (4, 9)`.
+///
+/// Use it for comparing neighbours (itertools.pairwise, consecutive or
+/// adjacent items), such as counting depth readings that go up from the
+/// last in 2021 day 1, checking that levels only rise or only fall by 1 to 3
+/// in 2024 day 2, or the differences between values in 2023 day 9.
+///
+/// For example `for (final (a, b) in pairwise(list))`. The pairs overlap, so
+/// there is one fewer pair than items, and fewer than 2 items gives none.
+/// For every pair, not just neighbours, use `pairs`; for chunks that don't
+/// overlap, use `slices(2)` from `package:collection`.
+Iterable<(T, T)> pairwise<T>(Iterable<T> items) sync* {
+  final iterator = items.iterator;
+  if (!iterator.moveNext()) return;
+  var previous = iterator.current;
+  while (iterator.moveNext()) {
+    final current = iterator.current;
+    yield (previous, current);
+    previous = current;
   }
 }
 

@@ -36,6 +36,27 @@ void main() {
     });
   });
 
+  group('pairwise', () {
+    test('pairs each item with the next', () {
+      expect(pairwise([1, 4, 9, 16]), [(1, 4), (4, 9), (9, 16)]);
+      expect(pairwise('abc'.split('')), [('a', 'b'), ('b', 'c')]);
+    });
+
+    test('gives nothing for fewer than 2 items', () {
+      expect(pairwise(<int>[]), isEmpty);
+      expect(pairwise([7]), isEmpty);
+    });
+
+    test('works on an endless sequence when limited', () {
+      expect(pairwise(cycle([1, 2])).take(3), [(1, 2), (2, 1), (1, 2)]);
+    });
+
+    test('counts depth increases (2021 day 1 example)', () {
+      final depths = [199, 200, 208, 210, 200, 207, 240, 269, 260, 263];
+      expect(pairwise(depths).where((p) => p.$2 > p.$1).length, 7);
+    });
+  });
+
   group('iterate', () {
     test('applies next repeatedly, starting with the seed', () {
       expect(iterate(1, (n) => n * 2).take(5), [1, 2, 4, 8, 16]);
