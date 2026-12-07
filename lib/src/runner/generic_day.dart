@@ -1,8 +1,9 @@
 // Search terms: solution, solver, day, part 1, part 2, solve, runner,
 // timing, print answers, example input, sample input, --sample, test,
-// input file, template.
+// input file, template, examples file, several examples, solvePart.
 
 import 'package:aoc/src/runner/input_util.dart';
+import 'package:aoc/src/runner/puzzle_example.dart';
 import 'package:meta/meta.dart';
 import 'package:timing/timing.dart';
 
@@ -68,20 +69,56 @@ abstract class GenericDay<T> {
   /// Returns the answer to part 2. See [solvePart1].
   Object solvePart2();
 
+  /// Returns the answer to [part], 1 or 2, by calling [solvePart1] or
+  /// [solvePart2]. Throws an [ArgumentError] for any other part.
+  ///
+  /// Use it when the part is data, such as [PuzzleExample.part].
+  Object solvePart(int part) => switch (part) {
+    1 => solvePart1(),
+    2 => solvePart2(),
+    _ => throw ArgumentError.value(part, 'part', 'must be 1 or 2'),
+  };
+
+  /// The examples for this day from `input/aocDD_examples.txt`, or an empty
+  /// list when the file doesn't exist. See [PuzzleExample].
+  List<PuzzleExample> get examples => PuzzleExample.read(day);
+
+  /// Switches the input to [example]'s text. Follow it with
+  /// `solvePart(example.part)` to check the answer:
+  ///
+  /// ```dart
+  /// for (final example in Day03().examples) {
+  ///   final day = Day03()..useExample(example);
+  ///   print(example.isAnswer(day.solvePart(example.part)));
+  /// }
+  /// ```
+  void useExample(PuzzleExample example) =>
+      input = InputUtil.fromMultiLineString(example.text);
+
   /// Switches to the example input in `input/aocDD_sample.txt`, or for
   /// [part] 2 `input/aocDD_sample2.txt` when it exists. See
   /// [InputUtil.sample].
   ///
-  /// Use it for checking a solution against the puzzle's example, in a test
-  /// or with `dart run main.dart --sample`.
+  /// Use it for days set up with one example file per part. Days generated
+  /// now get `input/aocDD_examples.txt` instead, which holds any number of
+  /// examples; see [examples] and [useExample].
   void useSampleInput({int part = 1}) =>
       input = InputUtil.sample(day, part: part);
 
   /// Solves both parts and prints each answer with the time it took.
   ///
-  /// With [sample], each part runs on its example file instead of the real
-  /// input; see [useSampleInput].
+  /// With [sample], it runs on the examples instead of the real input: every
+  /// example in `input/aocDD_examples.txt`, each printed with ✓ or ✗ against
+  /// its answer, or for a day without that file, each part's sample file;
+  /// see [useSampleInput].
   void printSolutions({bool sample = false}) {
+    if (sample) {
+      final examples = this.examples;
+      if (examples.isNotEmpty) {
+        _printExamples(examples);
+        return;
+      }
+    }
     if (sample) useSampleInput();
     final result1 = _solveAndTrackTime(solvePart1);
     if (sample) useSampleInput(part: 2);
@@ -91,6 +128,27 @@ abstract class GenericDay<T> {
     print('         Day $day${sample ? ' (sample)' : ''}        ');
     print('Solution for part one: ${_formatResult(result1)}');
     print('Solution for part two: ${_formatResult(result2)}');
+    print('\n');
+  }
+
+  void _printExamples(List<PuzzleExample> examples) {
+    print('-------------------------');
+    print('         Day $day (examples)        ');
+    for (final example in examples) {
+      useExample(example);
+      final (solution, duration) = _solveAndTrackTime(
+        () => solvePart(example.part),
+      );
+      final check = example.answer == null
+          ? '(no answer given)'
+          : example.isAnswer(solution)
+          ? '✓'
+          : '✗ expected ${example.answer}';
+      print(
+        '${example.name}: $solution $check - Took '
+        '${duration.inMilliseconds} milliseconds',
+      );
+    }
     print('\n');
   }
 
