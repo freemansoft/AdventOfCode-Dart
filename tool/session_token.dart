@@ -20,7 +20,7 @@ String getSessionToken() {
 
 String? _readSessionToken() {
   try {
-    final token = File(sessionTokenPath).readAsStringSync();
+    final token = _clean(File(sessionTokenPath).readAsStringSync());
     if (token.isNotEmpty) {
       return token;
     }
@@ -42,13 +42,27 @@ void _writeSessionToken(String token) {
 
 String _promptSessionToken() {
   stdout.write(_kSessionTokenPromptMessage);
-  final token = stdin.readLineSync();
+  final token = _clean(stdin.readLineSync() ?? '');
   stdout.writeln();
-  if (token == null || token.trim().isEmpty) {
+  if (token.isEmpty) {
     print('Session token cannot be empty!');
     return _promptSessionToken();
   }
   return token;
+}
+
+/// The bare cookie value from a saved or pasted token.
+///
+/// Removes whitespace and line endings, which a cookie can't contain and
+/// which editors and `echo` add to the end of a file, plus surrounding
+/// quotes and a `session=` prefix copied along with the value.
+String _clean(String token) {
+  var value = token.trim();
+  if (value.startsWith('session=')) value = value.substring(8);
+  if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
+    value = value.substring(1, value.length - 1);
+  }
+  return value.trim();
 }
 
 const String _kSessionTokenPromptMessage = '''

@@ -27,7 +27,7 @@ The toolkit already covers most puzzle types. Before writing a grid walker, a se
 | `lib/aoc.dart` | Barrel that exports every module. |
 | `lib/<module>.dart` | One barrel per module, such as `grid`, `parsing` and `math`. List `lib/` to see them all. |
 | `lib/src/<module>/` | The code behind each barrel. |
-| `day_generator.dart` | `dart run day_generator.dart <day>` creates a day's solution, test and input. Change its `year` constant each year. |
+| `day_generator.dart` | `dart run day_generator.dart <day>` creates a day's solution, test and input for the latest event; add `--year <year>` for an older one. |
 
 ## Commands
 

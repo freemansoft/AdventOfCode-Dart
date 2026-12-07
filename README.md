@@ -2,7 +2,7 @@
 
 # AdventOfCode-Starter-Dart
 
-This is a Starter project for [AdventOfCode](https://adventofcode.com/2024), written in `Dart`. Feel free to use it for your own adventures with the christmas-themed puzzles!
+This is a Starter project for [AdventOfCode](https://adventofcode.com), written in `Dart`. Feel free to use it for your own adventures with the christmas-themed puzzles!
 
 See [TOOLS.md](TOOLS.md) for a list of every helper available to solutions: input parsing, boards, graph searches and more.
 
@@ -19,6 +19,8 @@ In the root of your directory, run
 ```console
 dart run day_generator.dart <day>
 ```
+
+It downloads the input for the latest event: this year's from December on, otherwise last year's. For an older event, add the year, for example `dart run day_generator.dart 5 --year 2024`.
 
 This will request your session token if it has not been stored previously. More info can be found in the [Session token](<#session-token>) section.
 

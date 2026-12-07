@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'tool/session_token.dart';
@@ -6,20 +5,39 @@ import 'tool/session_token.dart';
 /// Creates the files for a new puzzle day.
 ///
 /// Run `dart run day_generator.dart <day>`, or leave out the day to be asked
-/// for it. This:
+/// for it. Add `--year <year>` for an older event. This:
 /// * creates `solutions/dayDD.dart` from a template extending `GenericDay`,
 /// * creates `test/dayDD_test.dart` with slots for the examples and answers,
-/// * adds the new day to `solutions/index.dart`,
+/// * adds the new day to `solutions/index.dart`, keeping it sorted,
 /// * downloads your puzzle input to `input/aocDD.txt`.
 ///
-/// The year is set by the `year` constant below and must be changed each
-/// year. Downloading needs your session token; see `getSessionToken`.
-void main(List<String?> args) async {
-  const year = '2024';
-  final session = getSessionToken();
+/// Days can be done in any order, and it is safe to run again for a day you
+/// already started: existing solution and test files are never overwritten,
+/// and the input is only downloaded when it is missing. Add `--force-input`
+/// to download the input again.
+///
+/// The year defaults to the latest event: this year from December on,
+/// otherwise last year. Downloading needs your session token; see
+/// `getSessionToken`.
+void main(List<String> arguments) async {
+  final args = <String>[];
+  var year = _latestEventYear(DateTime.now());
+  var forceInput = false;
+  for (var i = 0; i < arguments.length; i++) {
+    final argument = arguments[i];
+    if (argument == '--force-input') {
+      forceInput = true;
+    } else if (argument == '--year' && i + 1 < arguments.length) {
+      year = int.parse(arguments[++i]);
+    } else if (argument.startsWith('--year=')) {
+      year = int.parse(argument.substring('--year='.length));
+    } else {
+      args.add(argument);
+    }
+  }
 
   if (args.length > 1) {
-    print('Please call with: <dayNumber>');
+    print('Please call with: <dayNumber> [--year <year>] [--force-input]');
     return;
   }
 
@@ -37,52 +55,68 @@ void main(List<String?> args) async {
     dayNumber = int.parse(input).toString().padLeft(2, '0');
     // input from CLI call
   } else {
-    dayNumber = int.parse(args[0]!).toString().padLeft(2, '0');
+    dayNumber = int.parse(args[0]).toString().padLeft(2, '0');
   }
 
   // inform user
-  print('Creating day: $dayNumber');
+  print('Creating day: $dayNumber of $year');
 
-  // Create lib file
-  final dayFileName = 'day$dayNumber.dart';
-  unawaited(
-    File('solutions/$dayFileName')
-        .create(recursive: true)
-        .then((file) => file.writeAsString(_dayTemplate(dayNumber!))),
+  // Never overwrite a solution or test: going back to a day you started
+  // must not lose your work.
+  await _createIfMissing(
+    'solutions/day$dayNumber.dart',
+    () => _dayTemplate(dayNumber!),
   );
-
-  // Create test file
-  final testFileName = 'day${dayNumber}_test.dart';
-  unawaited(
-    File('test/$testFileName')
-        .create(recursive: true)
-        .then((file) => file.writeAsString(_testTemplate(dayNumber!))),
+  await _createIfMissing(
+    'test/day${dayNumber}_test.dart',
+    () => _testTemplate(dayNumber!),
   );
+  await _addToIndex(File('solutions/index.dart'), 'day$dayNumber.dart');
 
-  final exportFile = File('solutions/index.dart');
-  final exports = exportFile.readAsLinesSync();
-  final content = "export 'day$dayNumber.dart';\n";
-  var found = false;
-  // check if line already exists
-  for (final line in exports) {
-    if (line.contains('day$dayNumber.dart')) {
-      found = true;
-      break;
-    }
+  // Download the input only when it is missing, or when asked to.
+  final dataPath = 'input/aoc$dayNumber.txt';
+  if (File(dataPath).existsSync() && !forceInput) {
+    print('Keeping existing $dataPath (add --force-input to download again)');
+  } else {
+    await _downloadInput(year, dayNumber, dataPath);
   }
 
-  // export new day in index file if not present
-  if (!found) {
-    await exportFile.writeAsString(
-      content,
-      mode: FileMode.append,
-    );
-  }
+  print('All set, Good luck!');
+}
 
-  // Create input file
+/// Writes [path] with [contents] unless the file already exists.
+Future<void> _createIfMissing(String path, String Function() contents) async {
+  final file = File(path);
+  if (file.existsSync()) {
+    print('Keeping existing $path');
+    return;
+  }
+  await file.create(recursive: true);
+  await file.writeAsString(contents());
+  print('Created $path');
+}
+
+/// Adds `export '<fileName>';` to [index] if it is missing, and keeps the
+/// export lines sorted by day.
+Future<void> _addToIndex(File index, String fileName) async {
+  final lines = index.readAsLinesSync();
+  final header = lines.where((line) => !line.startsWith('export ')).toList();
+  final exports = lines.where((line) => line.startsWith('export ')).toSet()
+    ..add("export '$fileName';");
+  final sorted = exports.toList()..sort();
+  final contents = [...header, ...sorted].join('\n');
+  await index.writeAsString('$contents\n');
+}
+
+/// Downloads the puzzle input for [dayNumber] of [year] to [dataPath].
+Future<void> _downloadInput(int year, String dayNumber, String dataPath) async {
+  final session = getSessionToken();
   print('Loading input from adventofcode.com...');
+  // Closed in `finally`: an open client keeps its connection alive, and the
+  // program would wait for it to time out before exiting.
+  final client = HttpClient();
   try {
-    final request = await HttpClient().getUrl(
+    final request = await client.getUrl(
       Uri.parse(
         'https://adventofcode.com/$year/day/${int.parse(dayNumber)}/input',
       ),
@@ -90,22 +124,30 @@ void main(List<String?> args) async {
     request.cookies.add(Cookie('session', session));
     final response = await request.close();
     if (response.statusCode != 200) {
+      await response.drain<void>();
       print('''
 Received status code ${response.statusCode} from server.
 
-You might need to refresh your session token.
-You can do so by deleting the file at $sessionTokenPath and restarting the generator.''');
+The puzzle may not be unlocked yet, or you might need to refresh your
+session token. You can do so by deleting the file at $sessionTokenPath and
+restarting the generator.''');
       return;
     }
-    final dataPath = 'input/aoc$dayNumber.txt';
-    // unawaited(File(dataPath).create());
-    await response.pipe(File(dataPath).openWrite());
+    // `input/` may not exist yet: git doesn't keep empty folders.
+    final file = await File(dataPath).create(recursive: true);
+    await response.pipe(file.openWrite());
+    print('Downloaded $dataPath');
   } catch (e) {
     print('Error loading file: $e');
+  } finally {
+    client.close();
   }
-
-  print('All set, Good luck!');
 }
+
+/// The year of the most recent Advent of Code event on [now]: puzzles start
+/// on 1 December, so before December the latest event is last year's.
+int _latestEventYear(DateTime now) =>
+    now.month == DateTime.december ? now.year : now.year - 1;
 
 String _dayTemplate(String dayNumber) {
   return '''
@@ -115,8 +157,8 @@ class Day$dayNumber extends GenericDay {
   Day$dayNumber() : super(${int.parse(dayNumber)});
 
   @override
-  parseInput() {
-
+  List<String> parseInput() {
+    return input.getPerLine();
   }
 
   @override
@@ -131,7 +173,6 @@ class Day$dayNumber extends GenericDay {
     return 0;
   }
 }
-
 ''';
 }
 
