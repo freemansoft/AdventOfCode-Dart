@@ -19,7 +19,7 @@ void main() {
 
     test('returns no words for blank input', () {
       final blank = InputUtil.fromMultiLineString(' \n ');
-      expect(blank.getPerWhitespace(), equals(<String>[]));
+      expect(blank.getPerWhitespace(), isEmpty);
     });
 
     test('reads example lines the same way as the input file', () {
