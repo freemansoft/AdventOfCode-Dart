@@ -6,7 +6,7 @@ Everything you can use when solving a puzzle, grouped by the kind of problem it 
 import 'package:aoc/aoc.dart';
 ```
 
-That brings in this repo's helpers, `GenericDay`, [`package:collection`](https://pub.dev/packages/collection), the graph searches in [`fs_graphs`](#graphs-and-shortest-paths) and parts of [`package:quiver`](https://pub.dev/packages/quiver). The few extra algorithms in [`package:graphs`](#from-packagegraphs) need one more step.
+That brings in this repo's helpers, `GenericDay`, [`package:collection`](https://pub.dev/packages/collection), the graph searches in [`fs_graphs`](#graphs-and-shortest-paths) and a few sequences such as `range` and `cycle`. The few extra algorithms in [`package:graphs`](#from-packagegraphs) need one more step.
 
 Sections:
 
@@ -188,18 +188,25 @@ From `package:collection`, via `package:aoc/aoc.dart`:
 | `binarySearch`, `lowerBound` | Search a sorted list. |
 | `ListEquality`, `DeepCollectionEquality` | Compare lists and nested collections by value. |
 
-From `package:quiver`, via `package:aoc/aoc.dart`:
+This repo's own sequences, also available alone with `import 'package:aoc/iterables.dart';`:
 
 | Tool | What it does |
 | --- | --- |
-| `range(start, stop, step)` | Numbers from `start` up to, but not including, `stop`. |
-| `zip([a, b])` | Pairs up items from several lists. |
-| `enumerate(list)` | Each item with its index. |
-| `partition(list, n)` | Chunks of `n` items. |
-| `cycle(list)` | Repeats a list forever. |
-| `min(list)`, `max(list)`, `extent(list)` | Smallest, largest, or both, for anything comparable. |
-| `isBlank(s)`, `isNotBlank(s)` | Whether a string is empty or only whitespace. quiver's `isEmpty(s)` and `isNotEmpty(s)` are left out; use `s.isEmpty`. |
-| `loop(s, from, to)`, `center(s, width, fill)` | Wrapping substrings, and centering. To reverse a string use `s.split('').reversed.join()`. |
+| `range(stop)`, `range(start, stop, step)` | `int`s from `start` up to, but not including, `stop`, like Python. A negative `step` counts down: `range(10, 0, -3)` is `10, 7, 4, 1`. |
+| `cycle(list)` | Repeats a list forever, such as turns that start over when they run out. Stop with `take` or `elementAt`. |
+| `iterate(seed, next)` | `seed`, `next(seed)`, `next(next(seed))`... forever. `iterate(state, step).elementAt(100)` is a simulation after 100 steps. |
+| `extent(list)` | `(min:, max:)` in one pass, such as a bounding box. |
+
+Built into Dart:
+
+| Tool | What it does |
+| --- | --- |
+| `for (final (i, x) in list.indexed)` | Each item with its index. |
+| `IterableZip([a, b])` | Pairs up items from several lists, from `package:collection`. |
+| `minBy<String, num>(words, (w) => w.length)`, `maxBy<...>(...)` | The item with the smallest or largest key, from `package:collection`. Give the types; Dart can't infer them from the lambda. |
+| `s.trim().isEmpty` | Whether a string is empty or only whitespace. |
+| `s.split('').reversed.join()` | A string reversed. |
+| `s.padLeft(width, fill)`, `s.padRight(...)` | A string padded to `width`. |
 
 ## Gotchas
 

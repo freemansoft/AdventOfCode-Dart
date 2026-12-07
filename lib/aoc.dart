@@ -4,20 +4,16 @@
 /// `import 'package:aoc/aoc.dart';`
 ///
 /// That brings in this package's helpers (`Board`, `InputUtil`,
-/// `ParseUtil`, `GenericDay`, the coordinate classes and parsing functions
-/// such as `extractInts`), the graph searches
-/// in package:fs_graphs, package:collection, and parts of package:quiver.
+/// `ParseUtil`, `GenericDay`, the coordinate classes, parsing functions
+/// such as `extractInts`, and sequences such as `range`), the graph
+/// searches in package:fs_graphs, and package:collection.
 /// See TOOLS.md for the full list.
 library;
 
 export 'package:collection/collection.dart';
 export 'package:fs_graphs/fs_graphs.dart';
-export 'package:quiver/core.dart';
-export 'package:quiver/iterables.dart';
-// quiver's isEmpty and isNotEmpty clash with package:test's matchers, and
-// String already has both as getters.
-export 'package:quiver/strings.dart' hide isEmpty, isNotEmpty;
 
 export 'grid.dart';
+export 'iterables.dart';
 export 'parsing.dart';
 export 'runner.dart';

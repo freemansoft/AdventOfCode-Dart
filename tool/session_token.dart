@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:quiver/strings.dart';
-
 /// Where the adventofcode.com session cookie is saved between runs.
 ///
 /// Delete this file when the token expires to be asked for a new one.
@@ -46,11 +44,11 @@ String _promptSessionToken() {
   stdout.write(_kSessionTokenPromptMessage);
   final token = stdin.readLineSync();
   stdout.writeln();
-  if (isBlank(token)) {
+  if (token == null || token.trim().isEmpty) {
     print('Session token cannot be empty!');
     return _promptSessionToken();
   }
-  return token!;
+  return token;
 }
 
 const String _kSessionTokenPromptMessage = '''
