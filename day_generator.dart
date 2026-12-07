@@ -125,15 +125,16 @@ Future<void> _addToIndex(File index, String fileName) async {
 /// listed, so a day you turned off stays off.
 Future<void> _addToMain(File main, String dayNumber) async {
   final source = main.readAsStringSync();
+  // Matches `<GenericDay>[...]` and `<GenericDay<Object?>>[...]`.
   final list = RegExp(
-    r'final days = <GenericDay>\[([\s\S]*?)\];',
+    r'(final days = <GenericDay(?:<[^>]*>)?>\[)([\s\S]*?)(\];)',
   ).firstMatch(source);
   final entry = 'Day$dayNumber()';
   if (list == null) {
     print('Could not find the days list in main.dart; add $entry yourself');
     return;
   }
-  final content = list[1]!;
+  final content = list[2]!;
   if (content.contains(entry)) {
     print('Keeping existing $entry in main.dart');
     return;
@@ -159,7 +160,7 @@ Future<void> _addToMain(File main, String dayNumber) async {
   final updated = source.replaceRange(
     list.start,
     list.end,
-    'final days = <GenericDay>[\n${lines.join('\n')}\n];',
+    '${list[1]}\n${lines.join('\n')}\n${list[3]}',
   );
   await main.writeAsString(updated);
   print('Added $entry to main.dart');
@@ -210,7 +211,11 @@ String _dayTemplate(String dayNumber) {
   return '''
 import 'package:aoc/aoc.dart';
 
-class Day$dayNumber extends GenericDay {
+// GenericDay's type is what parseInput() returns. Change both to fit the
+// input, for example GenericDay<List<int>> with input.getInts(), or
+// GenericDay<Board<String>> with input.getBoard(). Other parsers:
+// getIntsPerLine(), getDigitBoard(), getParagraphLines(), getMatches().
+class Day$dayNumber extends GenericDay<List<String>> {
   Day$dayNumber() : super(${int.parse(dayNumber)});
 
   @override

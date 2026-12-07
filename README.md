@@ -95,7 +95,7 @@ When using the Boilerplate generator, everything is done for you automatically. 
 
 | Class or function | Problems it solves |
 | --- | --- |
-| `GenericDay` | The base of every day's solution: reads the input file, lets tests swap in the example input, and prints timed answers to both parts. |
+| `GenericDay<T>` | The base of every day's solution: reads the input file, lets tests swap in the example input, and prints timed answers to both parts. `T` is the type `parseInput()` returns, such as `List<int>` or `Board<String>`. |
 | `InputUtil` | Reading a day's input file, or the example input in tests, and splitting it into lines, words, numbers, paragraphs (2024 day 5), comma separated values (2023 day 15) or a grid. |
 
 

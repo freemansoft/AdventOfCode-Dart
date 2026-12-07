@@ -27,7 +27,7 @@ Sections:
 | --- | --- |
 | `dart run day_generator.dart <day>` | Creates `solutions/dayDD.dart` and `test/dayDD_test.dart`, adds the day to `solutions/index.dart` and to the `days` list in `main.dart`, and downloads your input to `input/aocDD.txt`, and creates an empty `input/aocDD_sample.txt` for the puzzle's example. Never overwrites a day you started; `--force-input` downloads the input again. Uses the latest event's year (this year from December, otherwise last year); add `--year 2024` for an older one. |
 | `getSessionToken()` | Asks for your adventofcode.com `session` cookie once and saves it in `.dart_tool/aoc/.session_token`. Delete that file when it expires. |
-| `GenericDay` | Base class for each day. Fill in `parseInput()`, `solvePart1()` and `solvePart2()`. Answers are usually `int`; declare `String solvePart2()` for text answers like `co,de,ka,ta`. |
+| `GenericDay<T>` | Base class for each day. `T` is what `parseInput()` returns, such as `GenericDay<List<int>>` with `input.getInts()` or `GenericDay<Board<String>>` with `input.getBoard()`, so the solve methods get a typed value. Fill in `solvePart1()` and `solvePart2()`; `parseInput()` is optional. Answers are usually `int`; declare `String solvePart2()` for text answers like `co,de,ka,ta`. |
 | `GenericDay.input` | The day's `InputUtil`. |
 | `input/aocDD_sample.txt` | The puzzle's example, pasted in by you. Put a different part 2 example in `input/aocDD_sample2.txt`. Used by the day's tests and by `dart run main.dart --sample`. |
 | `GenericDay.useSampleInput(part:)` | Switches a day to its sample file. |

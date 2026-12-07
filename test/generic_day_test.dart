@@ -4,7 +4,7 @@ import 'package:aoc/aoc.dart';
 import 'package:test/test.dart';
 
 /// A day whose part 2 answer is text, like 2024 day 23.
-class _TextAnswerDay extends GenericDay {
+class _TextAnswerDay extends GenericDay<List<String>> {
   // Day 99 has no input file; tests always supply an example.
   _TextAnswerDay() : super(99);
 
