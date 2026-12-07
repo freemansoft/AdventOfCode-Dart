@@ -1,3 +1,6 @@
+// Search terms: solution, solver, day, part 1, part 2, solve, runner,
+// timing, print answers, example input, test, input file, template.
+
 import 'package:aoc/src/runner/input_util.dart';
 import 'package:meta/meta.dart';
 import 'package:timing/timing.dart';
@@ -10,6 +13,10 @@ typedef SolutionWithDuration = (Object, Duration);
 
 /// Provides the [InputUtil] for given day and a [printSolutions] method to show
 /// the puzzle solutions for given day.
+///
+/// Use it as the base of every day's solution: it reads the input file, lets
+/// tests swap in the example input, and prints timed answers to part 1 and
+/// part 2.
 ///
 /// Each `solutions/dayDD.dart` extends this and fills in [parseInput],
 /// [solvePart1] and [solvePart2]. Answers are usually `int`; a puzzle with

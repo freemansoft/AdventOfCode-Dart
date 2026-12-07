@@ -1,7 +1,14 @@
 // Number ranges, endless sequences and min/max in one pass.
+//
+// Search terms: range, for loop, count up, count down, Python range,
+// itertools.cycle, itertools.count, repeat forever, wrap around, iterate,
+// simulation, steps, generations, generator, min, max, minmax, bounding box.
 
 /// The whole numbers from 0 up to, but not including, [startOrStop]; or,
 /// with [stop], from [startOrStop] up to [stop], counting by [step].
+///
+/// Use it for looping over rows, columns or step counts, counting up, down
+/// or by a step size.
 ///
 /// Works like Python's `range`:
 ///
@@ -28,6 +35,10 @@ Iterable<int> range(int startOrStop, [int? stop, int step = 1]) sync* {
 /// [items] repeated forever, such as a list of turns that starts over when
 /// it runs out.
 ///
+/// Use it for instructions that repeat when they run out (itertools.cycle,
+/// wrap around), such as the left/right turns of 2023 day 8, or frequency
+/// changes repeated until one total is seen twice in 2018 day 1.
+///
 /// Stop with `take`, `elementAt` or `takeWhile`. An empty [items] gives an
 /// empty sequence rather than looping forever.
 Iterable<T> cycle<T>(Iterable<T> items) sync* {
@@ -40,7 +51,11 @@ Iterable<T> cycle<T>(Iterable<T> items) sync* {
 
 /// [seed], then `next(seed)`, then `next(next(seed))`, and so on forever.
 ///
-/// Runs a step by step simulation lazily:
+/// Use it for step by step simulations where each state follows from the
+/// last (generations, rounds, ticks), such as counting lanternfish after
+/// 80 days in 2021 day 6.
+///
+/// It runs lazily:
 ///
 /// * `iterate(state, step).elementAt(100)` is the state after 100 steps
 /// * `iterate(1, (n) => n * 2).takeWhile((n) => n < 100)` is the powers of 2
@@ -56,7 +71,11 @@ Iterable<T> iterate<T>(T seed, T Function(T value) next) sync* {
 
 /// The smallest and largest of [items], found in one pass.
 ///
-/// Useful for a bounding box: `extent(points.map((p) => p.row))`. Throws a
+/// Use it for bounding boxes (min and max at once, minmax), such as the
+/// smallest rectangle around the elves in 2022 day 23, or spotting when the
+/// moving points of 2018 day 10 draw their message.
+///
+/// For example `extent(points.map((p) => p.row))`. Throws a
 /// [StateError] when [items] is empty. When several items tie, the first is
 /// returned.
 ({T min, T max}) extent<T extends Comparable<Object?>>(Iterable<T> items) {

@@ -1,8 +1,15 @@
+// Search terms: input file, read input, puzzle input, example input, test
+// input, lines, words, numbers, integers, paragraphs, blank line, split,
+// comma separated, grid of characters.
+
 import 'dart:io';
 
 import 'package:aoc/src/parsing/text.dart';
 
 /// The puzzle input for one day, with helpers for splitting it up.
+///
+/// Use it for reading any day's input file, or the example input in tests,
+/// and splitting it into lines, words, numbers, paragraphs or a grid.
 ///
 /// Reads `input/aocDD.txt`, where `DD` is the two digit day number. Tests
 /// use [InputUtil.fromMultiLineString] with the example from the puzzle.
@@ -15,8 +22,8 @@ class InputUtil {
   /// throws a `PathNotFoundException` only when the input is actually read.
   InputUtil(int day) : _path = _createInputPath(day);
 
-  /// Reads the entire input contents as one String.
-  /// This is useful for parsing the test input.
+  /// The input given directly as [input], usually the example from the
+  /// puzzle text, for tests.
   ///
   /// Example:
   /// ```dart
@@ -58,16 +65,26 @@ class InputUtil {
   List<String> getPerWhitespace() => splitWords(asString);
 
   /// Every whole number in the input. See [extractInts].
+  ///
+  /// Use it when the numbers are all that matter, such as the button moves
+  /// and prize positions of 2024 day 13.
   List<int> getInts({bool negatives = true}) =>
       extractInts(asString, negatives: negatives);
 
   /// Splits the input String by given pattern.
+  ///
+  /// Use it for one line of comma separated values, such as the
+  /// initialization steps of 2023 day 15. The last piece keeps any newline
+  /// at the end of the input.
   List<String> getBy(String pattern) {
     return asString.split(pattern);
   }
 
   /// Groups the input lines into paragraphs separated by blank lines.
   /// See [splitParagraphs].
+  ///
+  /// Use it for two part inputs split by a blank line, such as the ordering
+  /// rules then updates of 2024 day 5.
   List<List<String>> getParagraphLines() => splitParagraphs(getPerLine());
 
   /// Turns [lines] into a grid of values. Same as [splitCells].

@@ -1,5 +1,6 @@
 // Positions on a 2D grid. (row, col) with row 0 at the top and col 0 at
 // the left.
+// Search terms: coordinates, position, point, x y, row column, vector, offset
 
 import 'package:meta/meta.dart';
 
@@ -8,6 +9,9 @@ import 'package:meta/meta.dart';
 ///
 /// Coordinates of different subclasses are never equal, even with the same
 /// row and col.
+///
+/// Use it as a parameter type when either a square or a step will do;
+/// both have a [row] (y) and a [col] (x).
 @immutable
 abstract class Coordinate {
   /// Creates a coordinate at [row], [col].
@@ -36,6 +40,10 @@ abstract class Coordinate {
 }
 
 /// A specific square on a `Board`.
+///
+/// Use it for grid coordinates (row and column, or y and x): start and end
+/// points, visited sets and search states, such as counting the squares a
+/// guard visits before leaving the map (2024 day 6).
 class AbsoluteCoordinate extends Coordinate
     implements Comparable<AbsoluteCoordinate> {
   /// The square at [row], [col].
@@ -65,6 +73,10 @@ class AbsoluteCoordinate extends Coordinate
 }
 
 /// A step or direction, such as `(-1, 0)` for up, rather than a square.
+///
+/// Use it for moves, directions, vectors and distances between squares,
+/// such as repeating the gap between two antennas to find antinodes
+/// (2024 day 8).
 class OffsetCoordinate extends Coordinate {
   /// A step of [row] rows and [col] columns.
   const OffsetCoordinate({required super.row, required super.col});
@@ -87,7 +99,8 @@ class OffsetCoordinate extends Coordinate {
 
 /// Two squares where order does not matter: `(a, b)` equals `(b, a)`.
 ///
-/// Useful for counting each pair of squares once, such as pairs of antennas.
+/// Use it to count each unordered pair of squares once, such as pairs of
+/// antennas (2024 day 8) or distances between galaxies (2023 day 11).
 @immutable
 class CoordinatePair {
   /// A pair of squares.
@@ -125,6 +138,9 @@ class CoordinatePair {
 /// A position together with a number, usually the step it was reached on.
 ///
 /// Two values are equal only when both the position and [step] match.
+///
+/// Use it for BFS or walks where the step count or time is part of the
+/// state, such as garden plots reachable in exactly 64 steps (2023 day 21).
 @immutable
 class StepCoordinate {
   /// [location] reached at [step].

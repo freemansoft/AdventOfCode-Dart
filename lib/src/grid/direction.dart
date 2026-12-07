@@ -1,4 +1,5 @@
 // The four directions on a grid, with turning.
+// Search terms: direction, heading, turn left, turn right, compass, N E S W
 
 import 'package:aoc/src/grid/coordinate.dart';
 
@@ -7,6 +8,14 @@ import 'package:aoc/src/grid/coordinate.dart';
 /// Turning walks the list clockwise: `Direction.up.turnRight` is
 /// [Direction.right]. Use [offset] where an `OffsetCoordinate` is needed, or
 /// keep it in a search state such as `(square, direction)`.
+///
+/// Use it for:
+///
+/// * Walking a guard or robot and turning left or right, such as a guard
+///   turning right at obstacles (2024 day 6).
+/// * Search states that keep the heading, such as a maze where turning
+///   costs extra (2024 day 16).
+/// * Reading move lists like `^>v<` (2024 day 15) or `R 4` (2022 day 9).
 enum Direction {
   /// Toward row 0.
   up(-1, 0),

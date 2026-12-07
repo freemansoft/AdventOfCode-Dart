@@ -1,9 +1,14 @@
 // A rectangular grid of values.
+// Search terms: grid, 2D map, matrix, maze, cell, neighbors, BFS, Dijkstra
 
 import 'package:aoc/src/grid/coordinate.dart';
 import 'package:fs_graphs/fs_graphs.dart';
 
-/// A callback that takes a [Coordinate]
+/// A callback that receives one square of a board.
+///
+/// Use it with [Board.forEach] and [Board.forPositions] to visit every
+/// cell or square of a grid, such as counting or marking squares that
+/// meet a rule.
 typedef VoidFieldCallback = void Function(AbsoluteCoordinate position);
 
 /// Steps to the 4 squares above, right, below and left, in that order.
@@ -27,6 +32,11 @@ const List<(int, int)> _neighbourSteps = [
 /// * Every row must be the same length.
 /// * The size cannot change after creation, but values can.
 /// * Boards do not have to be square.
+///
+/// Use it for any puzzle whose input is a 2D grid, map or matrix of
+/// characters or digits, such as walking a guard around a map until it
+/// leaves (2024 day 6), a word search in a letter grid (2024 day 4) or a
+/// shortest path through a maze.
 class Board<T> {
   /// Creates a board from rows of values, copying them so later changes to
   /// [field] do not affect the board.
@@ -103,10 +113,10 @@ class Board<T> {
   /// Returns the whole column with given column index.
   Iterable<T> getColumn(int column) => board.map((row) => row[column]);
 
-  /// Returns the minimum value in this field. `T` must be [Comparable].
+  /// Returns the minimum value on this board. `T` must be [Comparable].
   T get minValue => _values.reduce((a, b) => _compare(a, b) <= 0 ? a : b);
 
-  /// Returns the maximum value in this field. `T` must be [Comparable].
+  /// Returns the maximum value on this board. `T` must be [Comparable].
   T get maxValue => _values.reduce((a, b) => _compare(a, b) >= 0 ? a : b);
 
   Iterable<T> get _values => board.expand((row) => row);
@@ -114,7 +124,7 @@ class Board<T> {
   static int _compare(Object? a, Object? b) =>
       (a! as Comparable<Object?>).compareTo(b);
 
-  /// Executes the given callback for every position on this field.
+  /// Calls [callback] for every square, top to bottom, left to right.
   void forEach(VoidFieldCallback callback) {
     for (var row = 0; row < boardHeight; row++) {
       for (var col = 0; col < boardWidth; col++) {
@@ -123,7 +133,7 @@ class Board<T> {
     }
   }
 
-  /// Executes the given callback for the passed in positions.
+  /// Calls [callback] for each of [positions], in order.
   void forPositions(
     Iterable<AbsoluteCoordinate> positions,
     VoidFieldCallback callback,
@@ -139,6 +149,9 @@ class Board<T> {
       .fold<int>(0, (acc, elem) => elem == searched ? acc + 1 : acc);
 
   /// Every square holding [searched], top to bottom, left to right.
+  ///
+  /// Use it to find start points or markers in a grid or maze, such as the
+  /// `S` start square or every trailhead `0` on a map (2024 day 10).
   Iterable<AbsoluteCoordinate> positionsOf(T searched) {
     final positions = List<List<AbsoluteCoordinate>>.generate(
       boardHeight,
@@ -172,26 +185,34 @@ class Board<T> {
   bool _isOnboard(int row, int col) =>
       row >= 0 && col >= 0 && row < boardHeight && col < boardWidth;
 
-  /// Returns all adjacent cells to the given position.
-  /// This does **NOT** include diagonal neighbours.
+  /// The squares directly above, right, below and left of [target] that
+  /// are on the board. Diagonal squares are **not** included.
+  ///
+  /// Use it for flood fills, BFS and regions where only orthogonal
+  /// neighbours (neighbors) count, such as basins in a height map
+  /// (2021 day 9) or garden plot regions (2024 day 12).
   Iterable<AbsoluteCoordinate> adjacent(Coordinate target) =>
       _around(target, _adjacentSteps);
 
-  /// Returns all adjacent of a point that have the searched value
-  /// This does **NOT** include diagonal neighbours.
+  /// The squares from [adjacent] that hold [searched].
+  /// Diagonal squares are **not** included.
   Iterable<AbsoluteCoordinate> adjacentWhere(Coordinate target, T searched) =>
       _around(
         target,
         _adjacentSteps,
       ).where((square) => this[square] == searched).toList();
 
-  /// Returns all positional neighbours of a point.
-  /// This includes the adjacent **AND** diagonal neighbours.
+  /// All 8 squares around [target] that are on the board, including the
+  /// diagonals.
+  ///
+  /// Use it when diagonal squares count as neighbours (neighbors), such as
+  /// numbers touching a symbol (2023 day 3) or octopuses that flash all
+  /// eight squares around them (2021 day 11).
   Iterable<AbsoluteCoordinate> neighbours(Coordinate target) =>
       _around(target, _neighbourSteps);
 
-  /// Returns all positional neighbours of a point that have the searched value
-  /// This includes the adjacent **AND** diagonal neighbours.
+  /// The squares from [neighbours] that hold [searched].
+  /// Diagonal squares are included.
   Iterable<AbsoluteCoordinate> neighboursWhere(Coordinate target, T searched) =>
       _around(
         target,
@@ -204,6 +225,10 @@ class Board<T> {
   /// A move from one square to the next is allowed when [canMove] returns
   /// true for their two values. Moves go up, down, left and right, plus
   /// diagonally when [diagonals] is true.
+  ///
+  /// Use it for shortest path (fewest steps) and reachability puzzles, BFS
+  /// on a grid or maze, such as climbing at most one higher (2022 day 12)
+  /// or trails that rise by exactly 1 each step (2024 day 10).
   ///
   /// ```dart
   /// // Walls are '#'.
@@ -231,6 +256,11 @@ class Board<T> {
   ///
   /// [cost] gives the cost of moving between two values, or `null` when the
   /// move is not allowed. Costs must not be negative.
+  ///
+  /// Use it for cheapest or shortest path puzzles (Dijkstra, A*) where each
+  /// square has a cost, such as the lowest total risk through a cave
+  /// (2021 day 15). When the state also needs a direction, write the edges
+  /// function yourself.
   ///
   /// ```dart
   /// // Entering a square costs its value.
@@ -286,7 +316,10 @@ class Board<T> {
   /// Every value on the board mapped to the squares that hold it.
   ///
   /// Pass [ignoreValue] to leave out a value, such as the `.` used for empty
-  /// squares. Useful for grouping antennas or other markers by type.
+  /// squares.
+  ///
+  /// Use it to group markers on a map by type, such as antennas of each
+  /// frequency when finding antinodes (2024 day 8).
   Map<T, List<AbsoluteCoordinate>> positionsOfAll({T? ignoreValue}) {
     final locations = <T, List<AbsoluteCoordinate>>{};
     for (var row = 0; row < boardHeight; row++) {

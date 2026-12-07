@@ -1,6 +1,10 @@
 // Greatest common divisor, least common multiple and the Chinese remainder
 // theorem.
 //
+// Search terms: gcd, greatest common divisor, lcm, least common multiple,
+// Chinese remainder theorem, CRT, modular arithmetic, modulo, congruence,
+// loops line up, period, math.gcd, math.lcm, sympy crt.
+//
 // Dart already covers the rest of modular arithmetic, so it is not wrapped
 // here: `a.modPow(e, m)` raises to a power modulo `m`, `a.modInverse(m)`
 // finds the inverse modulo `m`, and `a % m` is never negative when `m` is
@@ -8,10 +12,17 @@
 
 /// The greatest common divisor of [a] and [b], never negative.
 ///
+/// Use it for reducing a step or fraction to its smallest whole-number size,
+/// such as finding which asteroids hide others along a line of sight
+/// (2019 day 10).
+///
 /// `gcd(12, 18)` is `6`. `gcd(0, x)` is `x.abs()`, and `gcd(0, 0)` is `0`.
 int gcd(int a, int b) => a.gcd(b);
 
 /// The least common multiple of [a] and [b], never negative.
+///
+/// Use it for finding when two loops line up again (least common multiple,
+/// LCM). For more than two loops use [lcmAll].
 ///
 /// `lcm(4, 6)` is `12`. `lcm(0, x)` is `0`.
 int lcm(int a, int b) {
@@ -21,6 +32,9 @@ int lcm(int a, int b) {
 
 /// The greatest common divisor of all of [values].
 ///
+/// Use it for finding the largest step (greatest common divisor, GCD) that
+/// divides every one of several numbers.
+///
 /// `gcdAll([12, 18, 30])` is `6`. Throws a [StateError] when [values] is
 /// empty.
 int gcdAll(Iterable<int> values) => values.reduce(gcd);
@@ -28,12 +42,22 @@ int gcdAll(Iterable<int> values) => values.reduce(gcd);
 /// The least common multiple of all of [values]: the first step at which
 /// loops of these lengths all line up again.
 ///
+/// Use it for finding when several repeating loops line up again (least
+/// common multiple, LCM, period), such as ghosts walking separate loops
+/// until all stand on an end at once (2023 day 8) or moons repeating axis
+/// by axis (2019 day 12).
+///
 /// `lcmAll([3, 4, 6])` is `12`. Throws a [StateError] when [values] is
 /// empty.
 int lcmAll(Iterable<int> values) => values.reduce(lcm);
 
 /// The numbers `x` with `x % modulus == remainder` for every one of
 /// [congruences], as one combined `(remainder, modulus)`.
+///
+/// Use it for finding the first time several repeating schedules all hit
+/// their offsets (Chinese remainder theorem, CRT, modular congruences), such
+/// as buses leaving at set offsets (2020 day 13) or spinning discs lining up
+/// their slots (2016 day 15).
 ///
 /// Every answer is `remainder + k * modulus` for some whole `k`, and
 /// `remainder` is the smallest one that is not negative. For example, bus
