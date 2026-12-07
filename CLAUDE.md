@@ -2,6 +2,19 @@
 
 Solutions to Advent of Code puzzles, plus a toolkit of helpers in the `aoc` package (`lib/`) so solutions don't have to rewrite grids, parsing, searches and math each year.
 
+## Humans write the solutions
+
+Coding agents must not write code for any puzzle solution. Do not create, complete, edit or fix the puzzle logic in `solutions/dayDD.dart` or `test/dayDD_test.dart`, and do not give solution code or step-by-step solution pseudo-code for a specific puzzle in chat. The person solving the puzzle writes all of that themselves.
+
+Agents may:
+
+- work on the general toolkit in `lib/`, which isn't tied to any one puzzle, and on tooling such as `day_generator.dart` and `main.dart`;
+- wire a day in without any puzzle logic, such as listing it in `main.dart` or pointing its test at the sample file;
+- explain Dart, the toolkit, compiler errors and test failures;
+- point to which helper fits a kind of problem, without writing the solution.
+
+If asked to write or fix a solution, say that this repo doesn't allow it and offer one of the above instead.
+
 ## Before writing any helper code, search for one
 
 The toolkit already covers most puzzle types. Before writing a grid walker, a search, a parser, a cache, an interval type or any other general helper inside a solution, search for an existing one:

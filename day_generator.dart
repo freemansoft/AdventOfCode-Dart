@@ -9,6 +9,7 @@ import 'tool/session_token.dart';
 /// * creates `solutions/dayDD.dart` from a template extending `GenericDay`,
 /// * creates `test/dayDD_test.dart` with slots for the examples and answers,
 /// * adds the new day to `solutions/index.dart`, keeping it sorted,
+/// * adds the new day to the `days` list in `main.dart`, in day order,
 /// * downloads your puzzle input to `input/aocDD.txt`,
 /// * creates an empty `input/aocDD_sample.txt` to paste the puzzle's example
 ///   into. Run on it with `dart run main.dart --sample`.
@@ -74,6 +75,7 @@ void main(List<String> arguments) async {
     () => _testTemplate(dayNumber!),
   );
   await _addToIndex(File('solutions/index.dart'), 'day$dayNumber.dart');
+  await _addToMain(File('main.dart'), dayNumber);
 
   // Download the input only when it is missing, or when asked to.
   final dataPath = 'input/aoc$dayNumber.txt';
@@ -116,6 +118,51 @@ Future<void> _addToIndex(File index, String fileName) async {
   final sorted = exports.toList()..sort();
   final contents = [...header, ...sorted].join('\n');
   await index.writeAsString('$contents\n');
+}
+
+/// Adds `DayDD(),` to the `days` list in [main], in day order, unless the
+/// day is already listed there. A day that is commented out counts as
+/// listed, so a day you turned off stays off.
+Future<void> _addToMain(File main, String dayNumber) async {
+  final source = main.readAsStringSync();
+  final list = RegExp(
+    r'final days = <GenericDay>\[([\s\S]*?)\];',
+  ).firstMatch(source);
+  final entry = 'Day$dayNumber()';
+  if (list == null) {
+    print('Could not find the days list in main.dart; add $entry yourself');
+    return;
+  }
+  final content = list[1]!;
+  if (content.contains(entry)) {
+    print('Keeping existing $entry in main.dart');
+    return;
+  }
+  // One entry per line, so a new day can go in at the right place.
+  final lines = content.contains('\n')
+      ? content.split('\n').where((line) => line.trim().isNotEmpty).toList()
+      : [
+          for (final item in content.split(','))
+            if (item.trim().isNotEmpty) '  ${item.trim()},',
+        ];
+  final day = int.parse(dayNumber);
+  final dayPattern = RegExp(r'Day(\d+)\(\)');
+  var at = lines.length;
+  for (var i = 0; i < lines.length; i++) {
+    final match = dayPattern.firstMatch(lines[i]);
+    if (match != null && int.parse(match[1]!) > day) {
+      at = i;
+      break;
+    }
+  }
+  lines.insert(at, '  $entry,');
+  final updated = source.replaceRange(
+    list.start,
+    list.end,
+    'final days = <GenericDay>[\n${lines.join('\n')}\n];',
+  );
+  await main.writeAsString(updated);
+  print('Added $entry to main.dart');
 }
 
 /// Downloads the puzzle input for [dayNumber] of [year] to [dataPath].
