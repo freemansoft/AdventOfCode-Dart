@@ -112,6 +112,70 @@ A rectangular grid stored as `board[row][col]`, with row 0 at the top. The size 
 | `SquareTransitionDefs` / `EntryExitsTransitionDef` | Rules for how a square redirects movement, such as a mirror turning a beam: for each way in, the ways out. |
 | `StepCoordinate(step:, location:)` | A position plus a step number, for recording when a square was reached. |
 
+### Transforming boards
+
+Each returns a new board and leaves the original unchanged. They work on boards of any shape: turning a 2 by 3 board gives a 3 by 2 board.
+
+| Tool | What it does |
+| --- | --- |
+| `board.transposed()` | Swaps rows and columns, so columns can be searched as rows. Handy for mirror lines. |
+| `board.rotatedClockwise()` | Turns a quarter turn clockwise; the left column becomes the top row. |
+| `board.rotatedCounterClockwise()` | Turns a quarter turn counter-clockwise; the right column becomes the top row. |
+| `board.flippedLeftRight()` | Reverses every row. |
+| `board.flippedUpDown()` | Reverses the order of the rows. |
+
+To tilt in all four directions, write "tilt up" once and turn the board between tilts.
+
+### Repeating boards
+
+For maps that "repeat infinitely in every direction". Squares can be anywhere, including negative rows and columns.
+
+| Tool | What it does |
+| --- | --- |
+| `board.wrap(square)` | The square on the board that `square` lands on: `(-1, 4)` on a 3 by 3 board is `(2, 1)`. |
+| `board.valueWrapped(square)` | The value at `square` on the repeating board. |
+| `board.repeatingEdges(canMove)` | Like `board.edges`, but moves go off the edge into the next copy and squares keep their real position. Always pass `maxDistance` or `isGoal` to the search. |
+
+```dart
+final open = garden.repeatingEdges((_, to) => to != '#');
+final result = breadthFirstSearch([start], open, maxDistance: 64);
+// Squares reachable in exactly 64 steps.
+final count = result.distances.values.where((d) => d.isEven).length;
+```
+
+### `SparseBoard<T>`
+
+Stores only the interesting squares in a map, for grids that are huge and mostly empty or that grow in any direction (galaxies, spreading elves). Empty squares read as `null`.
+
+| Tool | What it does |
+| --- | --- |
+| `SparseBoard<T>()` | An empty board. |
+| `SparseBoard.fromLines(lines, empty: '.')` | A `SparseBoard<String>` holding every character except `empty`. |
+| `sparse[square]` / `sparse[square] = value` | Read (`null` when empty) or set a square. |
+| `remove(square)` | Empties a square and returns what it held. |
+| `containsSquare(square)` | Whether the square holds a value. |
+| `squares` / `cells` / `length` | The stored squares, a read-only map of squares to values, and how many there are. |
+| `positionsOf(value)` | Every square holding `value`. |
+| `bounds` | `(minRow:, maxRow:, minCol:, maxCol:)` of the stored squares, inclusive. Throws `StateError` when empty. |
+| `render(empty: '.')` | The squares inside `bounds` as lines of text, for printing or comparing with the puzzle's pictures. |
+| `copy()` | An independent copy. |
+
+### Regions
+
+| Tool | What it does |
+| --- | --- |
+| `floodFill(starts, neighbours)` | Every square reachable from `starts`. `neighbours` can be `board.edges(...)` or any function, such as a set lookup. |
+| `board.regions()` | Every connected group of equal values (up, down, left, right), as a `Region`, top-left first. The same value can form several regions. |
+| `Region<T>` | `value`, `squares`, and `area`, `perimeter`, `sides`. |
+| `perimeterOf(squares)` | Fence length around a set of squares, including around holes. |
+| `sidesOf(squares)` | Number of straight sides, including the sides of holes. Equals the number of corners. |
+
+```dart
+// 2024 day 12
+final part1 = board.regions().map((r) => r.area * r.perimeter).sum;
+final part2 = board.regions().map((r) => r.area * r.sides).sum;
+```
+
 ## Graphs and shortest paths
 
 ### Searches in `fs_graphs`
@@ -285,8 +349,6 @@ For puzzles that map or split huge spans of numbers without listing every value,
 
 Puzzle types from 2023 and 2024 that still need writing by hand:
 
-- Board transpose, rotate and flip; a board that wraps around infinitely; a sparse board stored as a map.
-- Flood-fill regions with area, perimeter and number of sides.
 - Polygon area (shoelace formula) and Pick's theorem.
 - 3D positions and box overlap.
 - Line intersection and solving equations exactly.
