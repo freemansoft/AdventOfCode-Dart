@@ -327,6 +327,7 @@ Also available alone with `import 'package:aoc/collections.dart';`.
 | `counter.mostCommon(n)` | `(item, count)` records, highest count first; ties keep first-seen order. Leave out `n` for all of them. |
 | `counter.leastCommon(n)` | The same, lowest count first, such as the rarest IDs or letters. |
 | `DefaultMap<K, V>(() => [])` | A map that makes a value the first time a key is looked up, like Python's `defaultdict`. `map[key].add(x)` groups without checking first; `map[key] += 1` counts. `containsKey` never adds a key. |
+| `Ring(items)` | A fixed list whose end joins its start, so positions wrap: `ring[-1]` is the last item. `forward(a, b)`, `backward(a, b)` and `shortest(a, b)` count steps between positions; `stepsTo(item, from: i)` counts forward to the next match (a full lap if the only match is `i`, or 0 with `includeStart: true`); `rotated(i)` lists it starting at `i`. Use for circular lists, such as the digits of 2017 day 1. |
 | `combinations(list, k)` | Every way to choose `k` items, ignoring order, in index order like Python. |
 | `permutations(list, [k])` | Every ordering of `k` items, or of all of them. Grows very fast; fine for up to about 10 items. |
 | `pairs(list)` | Every unordered pair `(a, b)` once, as records. Use for comparing every two antennas (2024 day 8) or galaxies (2023 day 11). |

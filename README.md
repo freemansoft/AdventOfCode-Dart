@@ -197,6 +197,7 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `Counter` | Counts how often each item appears, like Python's `Counter`. Used to type camel card hands (2023 day 7), score list similarity (2024 day 1) and track lanternfish by timer (2021 day 6). |
 | `Counter.mostCommon`, `Counter.leastCommon` | Ranks items by how often they appear, most or least frequent first, with an optional count. Used for the most and least common letter in each column (2016 day 6 parts 1 and 2). |
 | `DefaultMap` | A map that fills in a starting value, like Python's `defaultdict`. Used to group antennas by frequency (2024 day 8) and list each computer's connections (2024 day 23). |
+| `Ring` | Circular lists, where the end joins back to the start: wrapping positions, steps forward or backward between two positions, or steps to the next match. Used for comparing each digit with the next, or the one halfway around (2017 day 1). |
 | `combinations` | Tries every group of a fixed size. Used to find two or three entries that sum to 2020 (2020 day 1). |
 | `permutations` | Tries every order of a few items. Used for the shortest route through every city (2015 day 9) and amplifier phase settings (2019 day 7). |
 | `pairs` | Compares every two things once. Used for galaxy distances (2023 day 11) and antenna antinodes (2024 day 8). |
