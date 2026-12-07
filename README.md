@@ -115,7 +115,16 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `Direction` | Up, right, down and left with turning: a guard turning right at obstacles (2024 day 6), a maze where turning costs extra (2024 day 16), and move lists like `^>v<` (2024 day 15) or `R 4` (2022 day 9). |
 | `OffsetOutboundTransition`, `Transition` | Tracking something walking a grid and its heading: a guard (2024 day 6), spotting a loop when it repeats a square and direction, and robots that wrap around the edges (2024 day 14, `moveBy`). |
 | `SquareTransitionDefs`, `EntryExitsTransitionDef`, `OffsetInboundTransition` | Beams and lasers bent by mirrors and splitters: counting the squares a light beam energizes (2023 day 16). |
-
+| `transposed()` | Transposes a grid so a column search becomes a row search. Finds a vertical mirror line with row code, as in 2023 day 13. |
+| `rotatedClockwise()`, `rotatedCounterClockwise()` | Rotates a grid 90 degrees so code for one direction works for all four. Tilts rocks north, west, south and east in 2023 day 14, and tries tile orientations in 2020 day 20. |
+| `flippedLeftRight()`, `flippedUpDown()` | Flips or mirrors a grid. With the rotations, tries all 8 orientations of a tile or pattern, as in 2020 day 20 (image tiles) and 2017 day 21 (enhancement rules). |
+| `wrap()`, `valueWrapped()` | Wraps a position around a map that repeats (modulo its size). Counts trees on a toboggan slope in 2020 day 3. |
+| `repeatingEdges()` | Breadth-first search on an infinite tiled grid. Counts garden plots reachable as the map repeats in 2023 day 21 part 2. |
+| `SparseBoard` | A sparse, unbounded grid stored as a map of points, with negative coordinates allowed. Holds galaxies in 2023 day 11 and spreading elves in 2022 day 23. |
+| `SparseBoard.bounds`, `SparseBoard.render()` | Bounding box and printing of a sparse grid. Counts empty ground in the rectangle in 2022 day 23, and reads letters drawn by dots in 2021 day 13. |
+| `floodFill()` | Flood fill to find one connected area, or the squares inside or outside a loop. Finds a garden plot in 2024 day 12 and tiles enclosed by the pipe loop in 2023 day 10 part 2. |
+| `perimeterOf()`, `sidesOf()` | Perimeter (fence length) and number of sides or corners of a shape. Prices fences in 2024 day 12 parts 1 and 2. |
+| `regions()`, `Region` | Splits a grid into connected components of the same letter, each with area, perimeter and sides. Fences every garden plot in 2024 day 12. |
 
 ### Graphs
 

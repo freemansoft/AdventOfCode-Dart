@@ -1,4 +1,8 @@
 // Connected groups of squares and their shape.
+//
+// Search terms: flood fill, floodfill, fill, connected components, regions,
+// islands, blobs, groups, area, perimeter, fence, fencing, sides, corners,
+// garden, plot, enclosed, inside, outside, neighbours, neighbors.
 
 import 'package:aoc/src/grid/board.dart';
 import 'package:aoc/src/grid/coordinate.dart';
@@ -9,6 +13,13 @@ import 'package:meta/meta.dart';
 ///
 /// [neighbours] can be a board's `edges`, a set lookup, or anything else
 /// that lists the squares next to a square.
+///
+/// Use it for:
+///
+/// * flood fill to find one connected area (connected component), such as
+///   2024 day 12 (one garden plot).
+/// * counting squares inside or outside a loop or wall by flood filling
+///   from outside, such as 2023 day 10 part 2 (tiles enclosed by the loop).
 ///
 /// ```dart
 /// // The garden plot holding (0, 0) on a board.
@@ -45,6 +56,9 @@ bool _has(Set<AbsoluteCoordinate> squares, int row, int col) =>
 /// outside it: the length of fence needed to surround the shape, including
 /// fence around any holes.
 ///
+/// Use it for perimeter or fence length, such as 2024 day 12 part 1
+/// (fence price as area times perimeter).
+///
 /// ```dart
 /// perimeterOf({AbsoluteCoordinate(row: 0, col: 0)}); // 4
 /// ```
@@ -64,6 +78,9 @@ int perimeterOf(Set<AbsoluteCoordinate> squares) {
 ///
 /// This equals the number of corners. Two squares that touch only at a
 /// corner each have their own corner there.
+///
+/// Use it to count sides or corners of a shape (straight runs of fence),
+/// such as 2024 day 12 part 2 (bulk price as area times number of sides).
 ///
 /// ```dart
 /// sidesOf({AbsoluteCoordinate(row: 0, col: 0)}); // 4
@@ -90,6 +107,9 @@ int sidesOf(Set<AbsoluteCoordinate> squares) {
 
 /// A connected group of squares that all hold [value], such as one garden
 /// plot.
+///
+/// Use it to measure each region: area, perimeter (fence) and sides, such
+/// as 2024 day 12 (pricing each garden plot).
 ///
 /// ```dart
 /// for (final region in board.regions()) {
@@ -121,6 +141,9 @@ class Region<T> {
 }
 
 /// Splits a [Board] into connected groups of equal values.
+///
+/// Use it for connected components of the same letter, such as 2024 day
+/// 12 (fencing every garden plot).
 extension BoardRegions<T> on Board<T> {
   /// Every connected group of squares with equal values, joined up, down,
   /// left and right (not diagonally).
@@ -128,6 +151,9 @@ extension BoardRegions<T> on Board<T> {
   /// Regions are ordered by their top-left-most square, top to bottom then
   /// left to right. The same value can appear in several regions when its
   /// squares are not connected.
+  ///
+  /// Use it to list every region (connected component) at once, such as
+  /// 2024 day 12 (garden plots, including two plots of the same letter).
   ///
   /// ```dart
   /// // AAB

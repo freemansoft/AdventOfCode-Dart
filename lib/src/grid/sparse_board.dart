@@ -1,4 +1,8 @@
 // A grid that only stores the squares that matter.
+//
+// Search terms: sparse grid, sparse board, unbounded, infinite, set of
+// points, point set, map of points, hash map, negative coordinates,
+// bounding box, bounds, print, render, draw, display.
 
 import 'dart:collection';
 
@@ -7,9 +11,10 @@ import 'package:aoc/src/grid/coordinate.dart';
 /// A grid that stores only its interesting squares, in a map from square to
 /// value. Every other square is empty.
 ///
-/// Use it instead of a `Board` when the grid is huge and mostly empty, has
-/// no fixed size, or grows in any direction, such as galaxies in a big
-/// image or elves spreading out. Rows and columns may be negative.
+/// Use it instead of a `Board` for a sparse grid: huge and mostly empty,
+/// unbounded, or growing in any direction, like a set of points, such as
+/// 2023 day 11 (galaxies in an expanding image) or 2022 day 23 (elves
+/// spreading out). Rows and columns may be negative.
 ///
 /// ```dart
 /// final elves = SparseBoard.fromLines(['.#.', '##.']);
@@ -22,6 +27,9 @@ class SparseBoard<T> {
 
   /// A board holding every character in [lines] except [empty], with the
   /// first line as row 0 and the first character of each line as col 0.
+  ///
+  /// Use it to parse a mostly empty map into a set of points, such as 2023
+  /// day 11 (galaxies).
   ///
   /// ```dart
   /// final galaxies = SparseBoard.fromLines(input.getPerLine());
@@ -85,6 +93,9 @@ class SparseBoard<T> {
   ///
   /// Throws a [StateError] when the board is empty.
   ///
+  /// Use it for the bounding box (smallest rectangle) around everything,
+  /// such as 2022 day 23 (counting empty ground in that rectangle).
+  ///
   /// ```dart
   /// final b = board.bounds;
   /// final area = (b.maxRow - b.minRow + 1) * (b.maxCol - b.minCol + 1);
@@ -107,6 +118,9 @@ class SparseBoard<T> {
   /// The squares inside [bounds] as lines of text joined by newlines, with
   /// no newline at the end. Stored values are written with `toString()` and
   /// empty squares as [empty]. An empty board renders as `''`.
+  ///
+  /// Use it to print or draw the grid for debugging against the example, or
+  /// to read letters drawn by dots, such as 2021 day 13 (folding paper).
   ///
   /// ```dart
   /// print(SparseBoard.fromLines(['#..', '..#']).render()); // #..\n..#

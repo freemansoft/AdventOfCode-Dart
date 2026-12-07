@@ -1,4 +1,7 @@
 // A board tiled forever in every direction.
+//
+// Search terms: infinite grid, infinite map, repeating, repeats, tiled,
+// tiling, wrap around, wraparound, torus, toroidal, modulo, periodic, BFS.
 
 import 'package:aoc/src/grid/board.dart';
 import 'package:aoc/src/grid/coordinate.dart';
@@ -9,9 +12,19 @@ import 'package:aoc/src/grid/direction.dart';
 ///
 /// Squares off the board, including negative rows and columns, map back to
 /// the matching square on the board.
+///
+/// Use it for:
+///
+/// * walking a map that wraps around sideways (modulo the width), such as
+///   2020 day 3 (counting trees hit on a toboggan slope).
+/// * searching an infinite grid tiled in every direction, such as 2023 day
+///   21 part 2 (garden plots reachable in a huge number of steps).
 extension RepeatingBoard<T> on Board<T> {
   /// The square on this board that [square] lands on when the board repeats
   /// forever. Works for negative rows and columns.
+  ///
+  /// Use it to wrap around (modulo the size) a position that has walked
+  /// off the map, such as 2020 day 3 (trees on a slope).
   ///
   /// ```dart
   /// // On a 3 by 3 board:
@@ -23,6 +36,9 @@ extension RepeatingBoard<T> on Board<T> {
   );
 
   /// The value at [square] when the board repeats forever.
+  ///
+  /// Use it to read an infinite or tiled map at any position without bounds
+  /// checks, such as 2020 day 3 (whether a tree is at each step).
   ///
   /// ```dart
   /// // On a 3 by 3 board, the value at row 2, col 1:
@@ -39,6 +55,9 @@ extension RepeatingBoard<T> on Board<T> {
   ///
   /// Searches on a repeating board never run out of squares, so pass
   /// `maxDistance` or `isGoal`.
+  ///
+  /// Use it for BFS (breadth-first search) on an infinite tiled grid, such
+  /// as 2023 day 21 part 2 (garden plots reachable as the map repeats).
   ///
   /// ```dart
   /// final open = garden.repeatingEdges((_, to) => to != '#');
