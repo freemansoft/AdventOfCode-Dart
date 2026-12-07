@@ -84,12 +84,55 @@ void main() {
       expect(counter, {'b': 1, 'z': 9});
     });
 
-    test('mostCommon sorts by count, ties in first-seen order', () {
+    // Each test checks mostCommon and leastCommon on the same counter.
+    test('most/leastCommon order by count, ties in first-seen order', () {
+      // a:1 b:2 c:3 d:1, and 'a' is seen before 'd'.
       final counter = Counter('abcbcdc'.split(''));
       expect(counter.mostCommon(), [('c', 3), ('b', 2), ('a', 1), ('d', 1)]);
+      expect(counter.leastCommon(), [('a', 1), ('d', 1), ('b', 2), ('c', 3)]);
+    });
+
+    test('most/leastCommon with a count return that many', () {
+      final counter = Counter('abcbcdc'.split(''));
       expect(counter.mostCommon(2), [('c', 3), ('b', 2)]);
-      expect(counter.mostCommon(10), hasLength(4));
+      expect(counter.leastCommon(2), [('a', 1), ('d', 1)]);
+      // A count that splits the a/d tie keeps the one seen first.
+      expect(counter.mostCommon(3), [('c', 3), ('b', 2), ('a', 1)]);
+      expect(counter.leastCommon(1), [('a', 1)]);
+      // 0 gives nothing; more than there are gives everything.
       expect(counter.mostCommon(0), isEmpty);
+      expect(counter.leastCommon(0), isEmpty);
+      expect(counter.mostCommon(10), hasLength(4));
+      expect(counter.leastCommon(10), hasLength(4));
+    });
+
+    test('most/leastCommon use counts set directly, including 0', () {
+      final counter = Counter<String>()
+        ..add('x', 40)
+        ..add('y', 7)
+        ..add('z', 12);
+      counter['w'] = 0;
+      expect(counter.mostCommon(), [('x', 40), ('z', 12), ('y', 7), ('w', 0)]);
+      expect(counter.leastCommon(), [('w', 0), ('y', 7), ('z', 12), ('x', 40)]);
+    });
+
+    test('most/leastCommon are empty for an empty counter', () {
+      final counter = Counter<String>();
+      expect(counter.mostCommon(), isEmpty);
+      expect(counter.leastCommon(), isEmpty);
+      expect(counter.mostCommon(3), isEmpty);
+      expect(counter.leastCommon(3), isEmpty);
+    });
+
+    test('most/leastCommon follow add and remove', () {
+      final counter = Counter('aab'.split(''))
+        ..add('b', 5)
+        ..add('c');
+      expect(counter.mostCommon(), [('b', 6), ('a', 2), ('c', 1)]);
+      expect(counter.leastCommon(), [('c', 1), ('a', 2), ('b', 6)]);
+      counter.remove('c');
+      expect(counter.mostCommon(), [('b', 6), ('a', 2)]);
+      expect(counter.leastCommon(), [('a', 2), ('b', 6)]);
     });
 
     test('list similarity score (2024 day 1)', () {
