@@ -63,6 +63,9 @@ Iterable<T> cycle<T>(Iterable<T> items) sync* {
 ///
 /// For example `for (final (a, b) in pairwise(list))`. The pairs overlap, so
 /// there is one fewer pair than items, and fewer than 2 items gives none.
+/// It runs lazily, so it works on endless sequences such as `cycle` when
+/// limited with `take`.
+///
 /// For every pair, not just neighbours, use `pairs`; for runs longer than 2,
 /// use `windows`; for chunks that don't overlap, use `slices(2)` from
 /// `package:collection`.
