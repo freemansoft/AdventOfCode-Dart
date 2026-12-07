@@ -17,6 +17,7 @@ Sections:
 - [Lists, maps and strings](#lists-maps-and-strings)
 - [Math and sequences](#math-and-sequences)
 - [Counting and combinations](#counting-and-combinations)
+- [Ranges of numbers](#ranges-of-numbers)
 - [Gotchas](#gotchas)
 - [Not available yet](#not-available-yet)
 
@@ -254,6 +255,28 @@ Also available alone with `import 'package:aoc/collections.dart';`.
 
 These are all lazy: stop early with `take` or `firstWhere`. Each result is a new list you can keep or change.
 
+## Ranges of numbers
+
+Also available alone with `import 'package:aoc/ranges.dart';`.
+
+For puzzles that map or split huge spans of numbers without listing every value, such as seed ranges (2023 day 5), part rating ranges (2023 day 19) or sensor coverage on a row (2022 day 15).
+
+| Tool | What it does |
+| --- | --- |
+| `IntRange(start, end)` | The numbers from `start` up to, but not including, `end`: `IntRange(3, 7)` is `3, 4, 5, 6`. `start == end` is empty; `end < start` throws. Printed as `[3, 7)`. |
+| `IntRange.inclusive(first, last)` | The same range from its first and last number: `IntRange.inclusive(3, 6)`. |
+| `IntRange.ofLength(start, length)` | The same range from a start and a count, as in a `79 14` seed pair. |
+| `length`, `isEmpty`, `last` | How many numbers, whether there are none, and the largest one (`last` throws when empty). |
+| `contains(value)`, `overlaps(other)` | Whether a number is inside; whether two ranges share a number (touching ranges do not). |
+| `intersect(other)` | The shared part, or `null` when there is none. |
+| `subtract(other)` | The 0, 1 or 2 pieces left after taking `other` out. |
+| `shift(offset)` | The range moved by `offset`. |
+| `splitAt(value)` | `(below, atOrAbove)` cut at `value`, with `null` for an empty side. Fits rules like `x<1351`. |
+| `values` | Every number in the range, for small ranges and brute force checks. |
+| `mergeRanges(ranges)` | Sorted, with overlapping and touching ranges joined and empty ones dropped. The total covered is then the sum of the lengths. |
+| `RangeShift(source: ..., offset: ...)` | A rule moving the numbers in `source` by `offset`. `RangeShift.fromAlmanac(dest, src, length)` reads a 2023 day 5 map line. |
+| `applyShifts(ranges, shifts)` | One map step: parts inside a shift's source move by its offset, the rest pass through, and the result is merged. Call once per map; the lowest answer is then `result.first.start`. Assumes the sources don't overlap. |
+
 ## Gotchas
 
 - **`sortedBy` with `int` keys:** write `sortedBy<num>(...)`, because `int` is `Comparable<num>` rather than `Comparable<int>`.
@@ -265,7 +288,6 @@ Puzzle types from 2023 and 2024 that still need writing by hand:
 - Board transpose, rotate and flip; a board that wraps around infinitely; a sparse board stored as a map.
 - Flood-fill regions with area, perimeter and number of sides.
 - Polygon area (shoelace formula) and Pick's theorem.
-- Splitting, merging and mapping ranges of numbers.
 - 3D positions and box overlap.
 - Line intersection and solving equations exactly.
 - Minimum cut of a graph (Stoer–Wagner).
