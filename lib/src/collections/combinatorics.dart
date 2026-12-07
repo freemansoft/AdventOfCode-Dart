@@ -88,7 +88,8 @@ Iterable<List<T>> _permutations<T>(
 ///
 /// Use it for comparing every pair (all pairs) of things, such as
 /// 2023 day 11 (distances between galaxies) and 2024 day 8 (antinodes of
-/// antenna pairs).
+/// antenna pairs). For only neighbouring items, each with the next, use
+/// `pairwise`.
 Iterable<(T, T)> pairs<T>(List<T> items) sync* {
   final copy = List<T>.of(items, growable: false);
   for (var i = 0; i < copy.length; i++) {

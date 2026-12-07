@@ -167,6 +167,8 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | --- | --- |
 | `range` | Looping over rows, columns or step counts, counting up, down or by a step size, like Python's `range`. |
 | `cycle` | Instructions that start over when they run out, such as left/right turns (2023 day 8) or frequency changes repeated until a total is seen twice (2018 day 1). |
+| `pairwise` | Comparing each item with the next, such as depth readings that go up (2021 day 1), levels that only rise or fall by 1 to 3 (2024 day 2) or differences between values (2023 day 9). |
+| `windows` | Sliding windows of any size, such as summing three readings at a time (2021 day 1) or finding the first 4 characters that are all different (2022 day 6). |
 | `iterate` | Step by step simulations where each state follows from the last, such as counting lanternfish after 80 days (2021 day 6). |
 | `extent` | Bounding boxes, such as the rectangle around the elves (2022 day 23) or spotting when moving points draw a message (2018 day 10). |
 | `findCycle` | Detecting when a simulation repeats a state and how long the loop is, such as memory banks redistributed until a layout repeats (2017 day 6). |
