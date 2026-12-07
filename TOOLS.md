@@ -226,6 +226,17 @@ Also available alone with `import 'package:aoc/math.dart';`.
 
 Dart already has the rest of modular arithmetic, so it isn't wrapped: `a.modPow(e, m)`, `a.modInverse(m)`, and `a % m`, which is never negative when `m` is positive. `BigInt` has the same methods.
 
+### Cycles
+
+Part of `package:aoc/iterables.dart`.
+
+| Tool | What it does |
+| --- | --- |
+| `findCycle(states, key:)` | Where a sequence of states first repeats, as `(start:, length:)`: `start` is when the repeated state was first seen, `length` is how long the loop is. `null` if the states run out first. |
+| `stateAfter(seed, next, steps, key:)` | The state after `steps` applications of `next`, jumping ahead once a state repeats. For "now do it 1,000,000,000 times" puzzles, such as spinning a board of rolling rocks. `next` must return a new state rather than change the old one. |
+
+For both, `key` turns a state into something that compares by value, such as `key: (board) => board.toString()` for a board or list. Without it, states are compared with `==`.
+
 ## Counting and combinations
 
 Also available alone with `import 'package:aoc/collections.dart';`.
@@ -254,7 +265,6 @@ Puzzle types from 2023 and 2024 that still need writing by hand:
 - Board transpose, rotate and flip; a board that wraps around infinitely; a sparse board stored as a map.
 - Flood-fill regions with area, perimeter and number of sides.
 - Polygon area (shoelace formula) and Pick's theorem.
-- Cycle detection that can jump ahead to step 1,000,000,000.
 - Splitting, merging and mapping ranges of numbers.
 - 3D positions and box overlap.
 - Line intersection and solving equations exactly.
