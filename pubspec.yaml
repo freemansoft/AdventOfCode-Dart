@@ -6,13 +6,13 @@ environment:
   sdk: ^3.12.0
 dependencies:
   collection: ^1.19.1
-  # Graph searches (BFS, Dijkstra, A*, longest path, cliques).
-  # Pinned to the commit that merged freemansoft/fs-dart-tools#1.
+  # Graph searches (BFS, Dijkstra, A*, longest path, cliques, minimum cut).
+  # Pinned to the commit that merged freemansoft/fs-dart-tools#2.
   fs_graphs:
     git:
       url: https://github.com/freemansoft/fs-dart-tools.git
       path: packages/graphs
-      ref: d0326742cfebecaa74edbabe01dc1e9b23325a25
+      ref: d56eda820f3c6c3c7578c80fde1e4a8e13c6e20b
   meta: ^1.16.0
   test: ^1.24.9
   timing: ^1.0.1

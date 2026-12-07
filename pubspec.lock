@@ -117,8 +117,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/graphs"
-      ref: d0326742cfebecaa74edbabe01dc1e9b23325a25
-      resolved-ref: d0326742cfebecaa74edbabe01dc1e9b23325a25
+      ref: d56eda820f3c6c3c7578c80fde1e4a8e13c6e20b
+      resolved-ref: d56eda820f3c6c3c7578c80fde1e4a8e13c6e20b
       url: "https://github.com/freemansoft/fs-dart-tools.git"
     source: git
     version: "1.1.0"

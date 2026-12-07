@@ -115,7 +115,16 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `Direction` | Up, right, down and left with turning: a guard turning right at obstacles (2024 day 6), a maze where turning costs extra (2024 day 16), and move lists like `^>v<` (2024 day 15) or `R 4` (2022 day 9). |
 | `OffsetOutboundTransition`, `Transition` | Tracking something walking a grid and its heading: a guard (2024 day 6), spotting a loop when it repeats a square and direction, and robots that wrap around the edges (2024 day 14, `moveBy`). |
 | `SquareTransitionDefs`, `EntryExitsTransitionDef`, `OffsetInboundTransition` | Beams and lasers bent by mirrors and splitters: counting the squares a light beam energizes (2023 day 16). |
-
+| `transposed()` | Transposes a grid so a column search becomes a row search. Finds a vertical mirror line with row code, as in 2023 day 13. |
+| `rotatedClockwise()`, `rotatedCounterClockwise()` | Rotates a grid 90 degrees so code for one direction works for all four. Tilts rocks north, west, south and east in 2023 day 14, and tries tile orientations in 2020 day 20. |
+| `flippedLeftRight()`, `flippedUpDown()` | Flips or mirrors a grid. With the rotations, tries all 8 orientations of a tile or pattern, as in 2020 day 20 (image tiles) and 2017 day 21 (enhancement rules). |
+| `wrap()`, `valueWrapped()` | Wraps a position around a map that repeats (modulo its size). Counts trees on a toboggan slope in 2020 day 3. |
+| `repeatingEdges()` | Breadth-first search on an infinite tiled grid. Counts garden plots reachable as the map repeats in 2023 day 21 part 2. |
+| `SparseBoard` | A sparse, unbounded grid stored as a map of points, with negative coordinates allowed. Holds galaxies in 2023 day 11 and spreading elves in 2022 day 23. |
+| `SparseBoard.bounds`, `SparseBoard.render()` | Bounding box and printing of a sparse grid. Counts empty ground in the rectangle in 2022 day 23, and reads letters drawn by dots in 2021 day 13. |
+| `floodFill()` | Flood fill to find one connected area, or the squares inside or outside a loop. Finds a garden plot in 2024 day 12 and tiles enclosed by the pipe loop in 2023 day 10 part 2. |
+| `perimeterOf()`, `sidesOf()` | Perimeter (fence length) and number of sides or corners of a shape. Prices fences in 2024 day 12 parts 1 and 2. |
+| `regions()`, `Region` | Splits a grid into connected components of the same letter, each with area, perimeter and sides. Fences every garden plot in 2024 day 12. |
 
 ### Graphs
 
@@ -129,7 +138,7 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `PathSearchResult` | Every equally cheap path from one search: counting the tiles on any best path (2024 day 16 part 2). |
 | `longestSimplePath`, `contractGraph` | The longest hike that never revisits a square, after shrinking corridors to single edges (2023 day 23). |
 | `maximalCliques`, `maximumClique` | The biggest group where everyone is connected to everyone, such as the LAN party (2024 day 23). |
-
+| `minimumCut`, `minimumCutUnweighted` | The fewest wires to cut to split a network in two (Stoer–Wagner minimum cut), such as the three wires of 2023 day 25. |
 
 ### Sequences and cycles
 
@@ -141,7 +150,8 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `cycle` | Instructions that start over when they run out, such as left/right turns (2023 day 8) or frequency changes repeated until a total is seen twice (2018 day 1). |
 | `iterate` | Step by step simulations where each state follows from the last, such as counting lanternfish after 80 days (2021 day 6). |
 | `extent` | Bounding boxes, such as the rectangle around the elves (2022 day 23) or spotting when moving points draw a message (2018 day 10). |
-
+| `findCycle` | Detecting when a simulation repeats a state and how long the loop is, such as memory banks redistributed until a layout repeats (2017 day 6). |
+| `stateAfter` | Running a repeating simulation a billion steps by skipping whole loops, such as dish spin cycles (2023 day 14) or the lumber area after 1000000000 minutes (2018 day 18). |
 
 ### Math
 
@@ -170,6 +180,35 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `permutations` | Tries every order of a few items. Used for the shortest route through every city (2015 day 9) and amplifier phase settings (2019 day 7). |
 | `pairs` | Compares every two things once. Used for galaxy distances (2023 day 11) and antenna antinodes (2024 day 8). |
 | `product` | Tries every mix of choices, one per slot (cartesian product). Used to try every operator between numbers (2024 day 7). |
+
+
+### Ranges of numbers
+
+`import 'package:aoc/ranges.dart';`
+
+| Class or function | Problems it solves |
+| --- | --- |
+| `IntRange` | An interval, range or span with too many numbers to list, moved by its two ends, such as 2023 day 5, billions of seeds through maps. Also checks overlap, containment and intersection, such as 2022 day 4, comparing the sections two elves must clean. |
+| `IntRange.splitAt` | Splits a range on a rule like `x < 1351` that sends part each way, such as 2023 day 19, counting every part rating a workflow accepts. |
+| `IntRange.subtract` | Subtracts one interval from another and keeps the rest, such as 2023 day 5, where seeds outside a map line pass through unchanged. |
+| `mergeRanges` | Merges intervals into their union to count coverage, such as 2022 day 15, the squares in one row where no beacon can be. Also finds gaps between merged ranges, such as 2016 day 20, the lowest IP address no firewall rule blocks. |
+| `RangeShift` | One line of a map ranges puzzle that shifts a range by an offset, such as a 2023 day 5 almanac map. |
+| `applyShifts` | Maps ranges through a chain of maps when there are too many numbers to list, such as 2023 day 5, following seed ranges through the almanac to the lowest location. |
+
+
+### Geometry
+
+`import 'package:aoc/geometry.dart';`
+
+| Class or function | Problems it solves |
+| --- | --- |
+| `interiorPoints`, `boundaryPoints` | Count the tiles enclosed by a loop with Pick's theorem, such as the pipe loop in 2023 day 10. Add the boundary to get a dug out lagoon's size, such as 2023 day 18. |
+| `twiceArea`, `polygonArea` | Polygon area from its corners with the shoelace formula, such as the lagoon outline in 2023 day 18. |
+| `Point3` | 3D cubes or voxels: surface area, neighbours and flood fill, such as the lava droplet in 2022 day 18. 3D Manhattan distance, such as the nanobots in 2018 day 23. |
+| `Box3` | Falling and stacking bricks, such as 2023 day 22. Cuboid overlap, intersection and volume, such as switching cubes on and off in 2021 day 22. |
+| `Fraction` | Exact rational arithmetic on huge numbers where doubles round wrong, such as the hailstones in 2023 day 24. |
+| `solveLinearSystem`, `solveLinearInts` | Solve a system of linear equations exactly, such as the claw machine button presses in 2024 day 13 or the thrown rock in 2023 day 24 part 2. |
+| `intersectPaths` | Find where two straight trajectories cross, such as the hailstone paths in 2023 day 24 part 1. |
 
 
 ### Other packages

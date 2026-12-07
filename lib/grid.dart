@@ -9,4 +9,8 @@ export 'src/grid/coordinate.dart';
 export 'src/grid/direction.dart';
 export 'src/grid/integer_board.dart';
 export 'src/grid/movement.dart';
+export 'src/grid/regions.dart';
+export 'src/grid/repeating_board.dart';
+export 'src/grid/sparse_board.dart';
 export 'src/grid/square_rules.dart';
+export 'src/grid/transform.dart';

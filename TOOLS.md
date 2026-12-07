@@ -17,8 +17,9 @@ Sections:
 - [Lists, maps and strings](#lists-maps-and-strings)
 - [Math and sequences](#math-and-sequences)
 - [Counting and combinations](#counting-and-combinations)
+- [Ranges of numbers](#ranges-of-numbers)
+- [Geometry](#geometry)
 - [Gotchas](#gotchas)
-- [Not available yet](#not-available-yet)
 
 ## Daily workflow
 
@@ -111,6 +112,70 @@ A rectangular grid stored as `board[row][col]`, with row 0 at the top. The size 
 | `SquareTransitionDefs` / `EntryExitsTransitionDef` | Rules for how a square redirects movement, such as a mirror turning a beam: for each way in, the ways out. |
 | `StepCoordinate(step:, location:)` | A position plus a step number, for recording when a square was reached. |
 
+### Transforming boards
+
+Each returns a new board and leaves the original unchanged. They work on boards of any shape: turning a 2 by 3 board gives a 3 by 2 board.
+
+| Tool | What it does |
+| --- | --- |
+| `board.transposed()` | Swaps rows and columns, so columns can be searched as rows. Handy for mirror lines. |
+| `board.rotatedClockwise()` | Turns a quarter turn clockwise; the left column becomes the top row. |
+| `board.rotatedCounterClockwise()` | Turns a quarter turn counter-clockwise; the right column becomes the top row. |
+| `board.flippedLeftRight()` | Reverses every row. |
+| `board.flippedUpDown()` | Reverses the order of the rows. |
+
+To tilt in all four directions, write "tilt up" once and turn the board between tilts.
+
+### Repeating boards
+
+For maps that "repeat infinitely in every direction". Squares can be anywhere, including negative rows and columns.
+
+| Tool | What it does |
+| --- | --- |
+| `board.wrap(square)` | The square on the board that `square` lands on: `(-1, 4)` on a 3 by 3 board is `(2, 1)`. |
+| `board.valueWrapped(square)` | The value at `square` on the repeating board. |
+| `board.repeatingEdges(canMove)` | Like `board.edges`, but moves go off the edge into the next copy and squares keep their real position. Always pass `maxDistance` or `isGoal` to the search. |
+
+```dart
+final open = garden.repeatingEdges((_, to) => to != '#');
+final result = breadthFirstSearch([start], open, maxDistance: 64);
+// Squares reachable in exactly 64 steps.
+final count = result.distances.values.where((d) => d.isEven).length;
+```
+
+### `SparseBoard<T>`
+
+Stores only the interesting squares in a map, for grids that are huge and mostly empty or that grow in any direction (galaxies, spreading elves). Empty squares read as `null`.
+
+| Tool | What it does |
+| --- | --- |
+| `SparseBoard<T>()` | An empty board. |
+| `SparseBoard.fromLines(lines, empty: '.')` | A `SparseBoard<String>` holding every character except `empty`. |
+| `sparse[square]` / `sparse[square] = value` | Read (`null` when empty) or set a square. |
+| `remove(square)` | Empties a square and returns what it held. |
+| `containsSquare(square)` | Whether the square holds a value. |
+| `squares` / `cells` / `length` | The stored squares, a read-only map of squares to values, and how many there are. |
+| `positionsOf(value)` | Every square holding `value`. |
+| `bounds` | `(minRow:, maxRow:, minCol:, maxCol:)` of the stored squares, inclusive. Throws `StateError` when empty. |
+| `render(empty: '.')` | The squares inside `bounds` as lines of text, for printing or comparing with the puzzle's pictures. |
+| `copy()` | An independent copy. |
+
+### Regions
+
+| Tool | What it does |
+| --- | --- |
+| `floodFill(starts, neighbours)` | Every square reachable from `starts`. `neighbours` can be `board.edges(...)` or any function, such as a set lookup. |
+| `board.regions()` | Every connected group of equal values (up, down, left, right), as a `Region`, top-left first. The same value can form several regions. |
+| `Region<T>` | `value`, `squares`, and `area`, `perimeter`, `sides`. |
+| `perimeterOf(squares)` | Fence length around a set of squares, including around holes. |
+| `sidesOf(squares)` | Number of straight sides, including the sides of holes. Equals the number of corners. |
+
+```dart
+// 2024 day 12
+final part1 = board.regions().map((r) => r.area * r.perimeter).sum;
+final part2 = board.regions().map((r) => r.area * r.sides).sum;
+```
+
 ## Graphs and shortest paths
 
 ### Searches in `fs_graphs`
@@ -137,6 +202,8 @@ print(result.goalDistance);
 | `contractGraph(keep, edges)` | Collapses corridors into single weighted edges between junctions. |
 | `maximalCliques(nodes, neighbors)` | Every group where all members connect to each other. |
 | `maximumClique(nodes, neighbors)` | The largest such group, such as the biggest LAN party. |
+| `minimumCut(nodes, edges)` | The cheapest set of edges to remove to split the graph in two (Stoer–Wagner), as `(weight:, side:)`. `side` is one half; the other half is every other node. `edges` must list each edge from both ends. |
+| `minimumCutUnweighted(nodes, neighbors)` | The same with every edge counting 1, such as "cut three wires to split the machine" (2023 day 25): `cut.side.length * (nodes.length - cut.side.length)`. |
 
 `breadthFirstSearch`, `dijkstra` and `aStar` return a `PathSearchResult` that keeps every equally cheap route:
 
@@ -226,6 +293,17 @@ Also available alone with `import 'package:aoc/math.dart';`.
 
 Dart already has the rest of modular arithmetic, so it isn't wrapped: `a.modPow(e, m)`, `a.modInverse(m)`, and `a % m`, which is never negative when `m` is positive. `BigInt` has the same methods.
 
+### Cycles
+
+Part of `package:aoc/iterables.dart`.
+
+| Tool | What it does |
+| --- | --- |
+| `findCycle(states, key:)` | Where a sequence of states first repeats, as `(start:, length:)`: `start` is when the repeated state was first seen, `length` is how long the loop is. `null` if the states run out first. |
+| `stateAfter(seed, next, steps, key:)` | The state after `steps` applications of `next`, jumping ahead once a state repeats. For "now do it 1,000,000,000 times" puzzles, such as spinning a board of rolling rocks. `next` must return a new state rather than change the old one. |
+
+For both, `key` turns a state into something that compares by value, such as `key: (board) => board.toString()` for a board or list. Without it, states are compared with `==`.
+
 ## Counting and combinations
 
 Also available alone with `import 'package:aoc/collections.dart';`.
@@ -243,19 +321,68 @@ Also available alone with `import 'package:aoc/collections.dart';`.
 
 These are all lazy: stop early with `take` or `firstWhere`. Each result is a new list you can keep or change.
 
+## Ranges of numbers
+
+Also available alone with `import 'package:aoc/ranges.dart';`.
+
+For puzzles that map or split huge spans of numbers without listing every value, such as seed ranges (2023 day 5), part rating ranges (2023 day 19) or sensor coverage on a row (2022 day 15).
+
+| Tool | What it does |
+| --- | --- |
+| `IntRange(start, end)` | The numbers from `start` up to, but not including, `end`: `IntRange(3, 7)` is `3, 4, 5, 6`. `start == end` is empty; `end < start` throws. Printed as `[3, 7)`. |
+| `IntRange.inclusive(first, last)` | The same range from its first and last number: `IntRange.inclusive(3, 6)`. |
+| `IntRange.ofLength(start, length)` | The same range from a start and a count, as in a `79 14` seed pair. |
+| `length`, `isEmpty`, `last` | How many numbers, whether there are none, and the largest one (`last` throws when empty). |
+| `contains(value)`, `overlaps(other)` | Whether a number is inside; whether two ranges share a number (touching ranges do not). |
+| `intersect(other)` | The shared part, or `null` when there is none. |
+| `subtract(other)` | The 0, 1 or 2 pieces left after taking `other` out. |
+| `shift(offset)` | The range moved by `offset`. |
+| `splitAt(value)` | `(below, atOrAbove)` cut at `value`, with `null` for an empty side. Fits rules like `x<1351`. |
+| `values` | Every number in the range, for small ranges and brute force checks. |
+| `mergeRanges(ranges)` | Sorted, with overlapping and touching ranges joined and empty ones dropped. The total covered is then the sum of the lengths. |
+| `RangeShift(source: ..., offset: ...)` | A rule moving the numbers in `source` by `offset`. `RangeShift.fromAlmanac(dest, src, length)` reads a 2023 day 5 map line. |
+| `applyShifts(ranges, shifts)` | One map step: parts inside a shift's source move by its offset, the rest pass through, and the result is merged. Call once per map; the lowest answer is then `result.first.start`. Assumes the sources don't overlap. |
+
+## Geometry
+
+Also available alone with `import 'package:aoc/geometry.dart';`.
+
+### Polygons
+
+For "how many tiles are inside this loop" puzzles. Pass the corners in order around the loop as `AbsoluteCoordinate`s; the edge from the last corner back to the first is implied.
+
+| Tool | What it does |
+| --- | --- |
+| `twiceArea(corners)` | Twice the enclosed area (shoelace formula), so it stays a whole number. Either direction round works. |
+| `polygonArea(corners)` | The enclosed area as a `double`, measured corner point to corner point. |
+| `boundaryPoints(corners)` | How many grid points lie on the edges. Diagonal edges work too. |
+| `interiorPoints(corners)` | How many grid points lie strictly inside (Pick's theorem). For a pipe loop (2023 day 10) this is the enclosed squares. |
+| `interiorPoints(c) + boundaryPoints(c)` | A dug out lagoon including its trench (2023 day 18). |
+
+### 3D points and boxes
+
+| Tool | What it does |
+| --- | --- |
+| `Point3(x, y, z)` / `Point3.parse('1,2,3')` | A point in 3D. Works as a `Set` member or `Map` key. `+`, `-` and `* n` do arithmetic; `toString()` gives `1,2,3`. |
+| `manhattanDistanceTo(other)` | Steps along the axes to another point. |
+| `neighbours` | The 6 points sharing a face, such as for counting exposed lava faces (2022 day 18). |
+| `Box3(a, b)` / `Box3.parse('1,0,1~1,2,1')` | A box of points with both corners included, like a brick in 2023 day 22. The corners can be given in either order; `min` and `max` are sorted. |
+| `contains(point)` / `overlaps(box)` | Whether a point is in the box, or two boxes share a point. |
+| `intersection(box)` | The shared box, or `null`. |
+| `volume` / `points` | How many points the box holds, and each of them. |
+| `shift(offset)` | The box moved: `brick.shift(Point3(0, 0, -1))` drops it one step. |
+
+### Exact arithmetic and equations
+
+For answers where `double` rounding goes wrong.
+
+| Tool | What it does |
+| --- | --- |
+| `Fraction(numerator, denominator)` / `Fraction.fromInt(3, 4)` | An exact fraction over `BigInt`, always in lowest terms: `Fraction.fromInt(2, -4) == Fraction.fromInt(-1, 2)`. `+ - * /`, unary `-`, `<` and `compareTo` work; dividing by 0 throws. |
+| `isInteger` / `toInt()` / `toBigInt()` / `toDouble()` | Whether it is a whole number, and conversions. `toInt()` throws unless it is a whole number that fits an `int`. |
+| `solveLinearInts(rows)` / `solveLinearSystem(rows)` | Solves n equations in n unknowns, each row being the coefficients then the right hand side. A claw machine (2024 day 13) is `solveLinearInts([[94, 22, 8400], [34, 67, 5400]])`, giving `[80, 40]`. Returns `null` when there is no single answer. |
+| `intersectPaths(p1, v1, p2, v2)` | Where the 2D paths `p + t * v` cross, as `(x:, y:, t1:, t2:)` fractions, or `null` when parallel. Check `t1 >= Fraction.zero` for "in the future" (2023 day 24). |
+
 ## Gotchas
 
 - **`sortedBy` with `int` keys:** write `sortedBy<num>(...)`, because `int` is `Comparable<num>` rather than `Comparable<int>`.
-
-## Not available yet
-
-Puzzle types from 2023 and 2024 that still need writing by hand:
-
-- Board transpose, rotate and flip; a board that wraps around infinitely; a sparse board stored as a map.
-- Flood-fill regions with area, perimeter and number of sides.
-- Polygon area (shoelace formula) and Pick's theorem.
-- Cycle detection that can jump ahead to step 1,000,000,000.
-- Splitting, merging and mapping ranges of numbers.
-- 3D positions and box overlap.
-- Line intersection and solving equations exactly.
-- Minimum cut of a graph (Stoer–Wagner).
