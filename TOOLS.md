@@ -15,6 +15,7 @@ Sections:
 - [Grids and boards](#grids-and-boards)
 - [Graphs and shortest paths](#graphs-and-shortest-paths)
 - [Lists, maps and strings](#lists-maps-and-strings)
+- [Math and sequences](#math-and-sequences)
 - [Gotchas](#gotchas)
 - [Not available yet](#not-available-yet)
 
@@ -208,6 +209,22 @@ Built into Dart:
 | `s.split('').reversed.join()` | A string reversed. |
 | `s.padLeft(width, fill)`, `s.padRight(...)` | A string padded to `width`. |
 
+## Math and sequences
+
+Also available alone with `import 'package:aoc/math.dart';`.
+
+### Number theory and sequences
+
+| Tool | What it does |
+| --- | --- |
+| `gcd(a, b)` / `lcm(a, b)` | Greatest common divisor and least common multiple. Never negative; `lcm(0, x)` is `0`. |
+| `gcdAll(values)` / `lcmAll(values)` | The same over a whole list. `lcmAll` is the "when do all the loops line up" answer, such as several ghosts each walking their own loop. Throws on an empty list. |
+| `chineseRemainder([(remainder, modulus), ...])` | The numbers that leave each remainder for each modulus, as one `(remainder:, modulus:)`, such as the first time every bus or disc lines up. Moduli don't need to be coprime. Returns `null` when no number fits. Uses `BigInt` inside, so large moduli don't overflow. |
+| `nextValue(values)` / `previousValue(values)` | The value after the end, or before the start, of a sequence, found by taking differences until they are all zero. For "predict the next reading" puzzles. |
+| `interpolateAt(points, x)` | The value at `x` of the polynomial through the `(x, y)` points, computed exactly. Three samples fit a quadratic, so you can measure a growing count at a few small steps and jump to a huge one. |
+
+Dart already has the rest of modular arithmetic, so it isn't wrapped: `a.modPow(e, m)`, `a.modInverse(m)`, and `a % m`, which is never negative when `m` is positive. `BigInt` has the same methods.
+
 ## Gotchas
 
 - **`sortedBy` with `int` keys:** write `sortedBy<num>(...)`, because `int` is `Comparable<num>` rather than `Comparable<int>`.
@@ -219,11 +236,9 @@ Puzzle types from 2023 and 2024 that still need writing by hand:
 - Board transpose, rotate and flip; a board that wraps around infinitely; a sparse board stored as a map.
 - Flood-fill regions with area, perimeter and number of sides.
 - Polygon area (shoelace formula) and Pick's theorem.
-- `gcd` and `lcm` over a list, the Chinese remainder theorem, and modular arithmetic.
 - Cycle detection that can jump ahead to step 1,000,000,000.
 - `memoize` for recursive counting.
 - Splitting, merging and mapping ranges of numbers.
-- Extrapolating a sequence, and fitting a quadratic through sample points.
 - Combinations, permutations and pairs.
 - A counter (`Counter`) and a map with a default value (`DefaultMap`).
 - 3D positions and box overlap.

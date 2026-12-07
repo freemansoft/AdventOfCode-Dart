@@ -15,5 +15,6 @@ export 'package:fs_graphs/fs_graphs.dart';
 
 export 'grid.dart';
 export 'iterables.dart';
+export 'math.dart';
 export 'parsing.dart';
 export 'runner.dart';
