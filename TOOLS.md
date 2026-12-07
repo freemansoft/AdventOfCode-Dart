@@ -76,6 +76,7 @@ A rectangular grid stored as `board[row][col]`, with row 0 at the top. The size 
 | `Board(field: rows)` | Builds a board from a list of rows, copying them. |
 | `Board.filled(width:, height:, fill:)` | A board with every square set to `fill`. |
 | `IntegerBoard.fromString('123\n456')` | A `Board<int>` from lines of digits. `unparsableValue:` replaces non-digits. |
+| `board[square]` / `board[square] = value` | Read or change a square. |
 | `getValueAt(row:, col:)` / `getValueAtPosition(position:)` | Read a square. |
 | `setValueAt(...)` / `setValueAtPosition(...)` | Change a square. |
 | `increment(row:, col:)` | Adds 1 to an `int` square. |
@@ -84,6 +85,8 @@ A rectangular grid stored as `board[row][col]`, with row 0 at the top. The size 
 | `adjacent(square)` | The up to 4 squares above, below, left and right. |
 | `neighbours(square)` | The up to 8 squares around, including diagonals. |
 | `adjacentWhere(square, value)` / `neighboursWhere(square, value)` | The same, but only squares holding `value`. |
+| `edges(canMove, diagonals:)` | An `edges` function for `breadthFirstSearch`. `canMove(from, to)` gets the two squares' values: `board.edges((_, to) => to != '#')` for walls, `(from, to) => to - from <= 1` for climbing. |
+| `weightedEdges(cost, diagonals:)` | The same for `dijkstra` and `aStar`. `cost(from, to)` returns the cost of the move, or `null` when it isn't allowed: `heat.weightedEdges((_, to) => to)`. |
 | `positionsOf(value)` | Every square holding `value`. |
 | `positionsOfAll(ignoreValue:)` | Every value mapped to the squares holding it, such as antennas grouped by frequency. |
 | `count(value)` | How many squares hold `value`. |
@@ -96,6 +99,7 @@ A rectangular grid stored as `board[row][col]`, with row 0 at the top. The size 
 
 | Tool | What it is |
 | --- | --- |
+| `Direction` | `up`, `right`, `down`, `left`. `turnRight`, `turnLeft` and `reverse` turn it; `moveFrom(square, n)` steps from a square; `offset` gives the step as an `OffsetCoordinate`. `Direction.fromSymbol` reads `^>v<`, `URDL` or `NESW`. |
 | `AbsoluteCoordinate(row:, col:)` | A square on a board. `offsetTo(other)` gives the step to another square. `compareTo` sorts top to bottom, then left to right. |
 | `OffsetCoordinate(row:, col:)` | A step or direction, such as `(-1, 0)` for up. `invert` reverses it; `absoluteFrom(square)` applies it. |
 | `OffsetOutboundTransition(from: square, to: direction)` | Something standing on a square facing a direction, like a guard. `moveBy(n, wrapWidth:, wrapHeight:)` walks it forward, optionally wrapping around the edges. |
@@ -111,7 +115,16 @@ A rectangular grid stored as `board[row][col]`, with row 0 at the top. The size 
 
 From [fs-dart-tools](https://github.com/freemansoft/fs-dart-tools/tree/main/packages/graphs), included through `package:aoc/aoc.dart`. It is a git dependency in `pubspec.yaml`, pinned to a commit; change the `ref` there to pick up newer versions.
 
-None of these need a graph object. Each takes an `edges` function that returns a node's neighbors, so a grid, a `(position, facing)` state, or a `Map` of connections can all be searched directly. Weighted searches take `(neighbor, cost)` records.
+None of these need a graph object. Each takes an `edges` function that returns a node's neighbors, so a grid, a `(position, facing)` state, or a `Map` of connections can all be searched directly. Weighted searches take `(neighbor, cost)` records. For a plain grid, `board.edges(...)` and `board.weightedEdges(...)` build the function for you:
+
+```dart
+final result = breadthFirstSearch(
+  [start],
+  board.edges((_, to) => to != '#'),
+  isGoal: (square) => square == end,
+);
+print(result.goalDistance);
+```
 
 | Tool | Use it for |
 | --- | --- |
@@ -185,19 +198,17 @@ From `package:quiver`, via `package:aoc/aoc.dart`:
 | `partition(list, n)` | Chunks of `n` items. |
 | `cycle(list)` | Repeats a list forever. |
 | `min(list)`, `max(list)`, `extent(list)` | Smallest, largest, or both, for anything comparable. |
-| `isBlank(s)`, `isNotBlank(s)` | Whether a string is empty or only whitespace. |
+| `isBlank(s)`, `isNotBlank(s)` | Whether a string is empty or only whitespace. quiver's `isEmpty(s)` and `isNotEmpty(s)` are left out; use `s.isEmpty`. |
 | `loop(s, from, to)`, `center(s, width, fill)` | Wrapping substrings, and centering. To reverse a string use `s.split('').reversed.join()`. |
 
 ## Gotchas
 
-- **`isEmpty` in tests:** `package:aoc/aoc.dart` exports quiver's `isEmpty(String)`, and `package:test` has an `isEmpty` matcher. A test that imports both can't use `isEmpty` unprefixed; write `equals(<String>[])` or `hasLength(0)` instead, or `import 'package:aoc/aoc.dart' hide isEmpty;`.
 - **`sortedBy` with `int` keys:** write `sortedBy<num>(...)`, because `int` is `Comparable<num>` rather than `Comparable<int>`.
 
 ## Not available yet
 
 Puzzle types from 2023 and 2024 that still need writing by hand:
 
-- A `Direction` type with turn left, turn right and reverse.
 - Board transpose, rotate and flip; a board that wraps around infinitely; a sparse board stored as a map.
 - Flood-fill regions with area, perimeter and number of sides.
 - Polygon area (shoelace formula) and Pick's theorem.
