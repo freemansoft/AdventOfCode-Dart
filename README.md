@@ -42,7 +42,7 @@ By default, the session token is stored in `.dart_tool/aoc/.session_token`. You 
 
 ### Main
 
-**To add a new solution, all you have to do is add `DayXX()` to the `day` List.**
+**The generator adds each new day to the `days` list in `main.dart`.** Comment a day out there to stop running it.
 
 Running main automatically prints either all your solutions, or just the last one, depending on your settings.
 

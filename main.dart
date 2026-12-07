@@ -6,8 +6,8 @@ import 'package:aoc/aoc.dart';
 // ignore: unused_import
 import 'solutions/index.dart';
 
-/// The days to run, oldest first. After generating a day with
-/// `dart run day_generator.dart <day>`, add it here, such as `Day01(),`.
+/// The days to run, in day order. `dart run day_generator.dart <day>` adds
+/// each new day here. Comment a day out to stop running it.
 final days = <GenericDay>[];
 
 void main(List<String> args) {
@@ -21,8 +21,8 @@ void main(List<String> args) {
   if (days.isEmpty) {
     print(
       'No days to run yet. Generate one with '
-      '`dart run day_generator.dart <day>`, then add it to `days` in '
-      'main.dart, such as `Day01(),`.',
+      '`dart run day_generator.dart <day>`, which also adds it to `days` '
+      'in main.dart.',
     );
     return;
   }
