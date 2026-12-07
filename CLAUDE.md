@@ -13,7 +13,7 @@ The toolkit already covers most puzzle types. Before writing a grid walker, a se
   - `grep -rni "search terms" lib/src` to list every file's terms at once.
 - [TOOLS.md](TOOLS.md) lists every helper and method, grouped by kind of problem.
 - The "What the helpers solve" section of [README.md](README.md) has one row per class with example puzzles.
-- Graph searches (BFS, Dijkstra, A*, longest path, cliques) come from `package:fs_graphs`, which lives in a separate repo, `freemansoft/fs-dart-tools`, and is pinned by commit in `pubspec.yaml`.
+- Graph searches (BFS, Dijkstra, A*, longest path, cliques, minimum cut) come from `package:fs_graphs`, which lives in a separate repo, `freemansoft/fs-dart-tools`, and is pinned by commit in `pubspec.yaml`.
 
 `import 'package:aoc/aoc.dart';` brings in everything: all the modules below, `fs_graphs` and `package:collection`.
 

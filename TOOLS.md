@@ -20,7 +20,6 @@ Sections:
 - [Ranges of numbers](#ranges-of-numbers)
 - [Geometry](#geometry)
 - [Gotchas](#gotchas)
-- [Not available yet](#not-available-yet)
 
 ## Daily workflow
 
@@ -203,6 +202,8 @@ print(result.goalDistance);
 | `contractGraph(keep, edges)` | Collapses corridors into single weighted edges between junctions. |
 | `maximalCliques(nodes, neighbors)` | Every group where all members connect to each other. |
 | `maximumClique(nodes, neighbors)` | The largest such group, such as the biggest LAN party. |
+| `minimumCut(nodes, edges)` | The cheapest set of edges to remove to split the graph in two (Stoer–Wagner), as `(weight:, side:)`. `side` is one half; the other half is every other node. `edges` must list each edge from both ends. |
+| `minimumCutUnweighted(nodes, neighbors)` | The same with every edge counting 1, such as "cut three wires to split the machine" (2023 day 25): `cut.side.length * (nodes.length - cut.side.length)`. |
 
 `breadthFirstSearch`, `dijkstra` and `aStar` return a `PathSearchResult` that keeps every equally cheap route:
 
@@ -385,9 +386,3 @@ For answers where `double` rounding goes wrong.
 ## Gotchas
 
 - **`sortedBy` with `int` keys:** write `sortedBy<num>(...)`, because `int` is `Comparable<num>` rather than `Comparable<int>`.
-
-## Not available yet
-
-Puzzle types from 2023 and 2024 that still need writing by hand:
-
-- Minimum cut of a graph (Stoer–Wagner). Written in fs_graphs ([fs-dart-tools#2](https://github.com/freemansoft/fs-dart-tools/pull/2)); available here once that merges and the `fs_graphs` ref in `pubspec.yaml` is updated.

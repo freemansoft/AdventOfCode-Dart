@@ -138,7 +138,7 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `PathSearchResult` | Every equally cheap path from one search: counting the tiles on any best path (2024 day 16 part 2). |
 | `longestSimplePath`, `contractGraph` | The longest hike that never revisits a square, after shrinking corridors to single edges (2023 day 23). |
 | `maximalCliques`, `maximumClique` | The biggest group where everyone is connected to everyone, such as the LAN party (2024 day 23). |
-
+| `minimumCut`, `minimumCutUnweighted` | The fewest wires to cut to split a network in two (Stoer–Wagner minimum cut), such as the three wires of 2023 day 25. |
 
 ### Sequences and cycles
 
