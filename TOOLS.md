@@ -71,6 +71,7 @@ The same parsing works on any string or list of lines, such as one line or one p
 | `extractIntsPerLine(lines)` | `extractInts` on each line, keeping each line's numbers together. |
 | `matchEachLine(lines, pattern)` | The regex match for each line; throws a `FormatException` naming the first line that doesn't match. |
 | `extractInts(text)` | Every whole number, ignoring the text around them: `extractInts('p=0,4 v=3,-3')` is `[0, 4, 3, -3]`. Pass `negatives: false` when `-` is a separator, as in `3-7`. |
+| `extractBracketed(text)` | The text inside each pair of brackets: `extractBracketed('[3] [1-9]')` is `['3', '1-9']`. Pass `open:` and `close:` for other brackets, such as `(` and `)`. Brackets don't nest. |
 | `splitCells(lines, separator, convert)` | A grid: each line split on `separator` (`''` for one cell per character) and converted. Pass the result to `Board(field: ...)`. |
 
 `ParseUtil`:
