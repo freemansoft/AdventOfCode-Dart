@@ -123,6 +123,7 @@ When using the Boilerplate generator, everything is done for you automatically. 
 | `splitWords` | Space separated words and numbers, such as a hand and its bid (2023 day 7). |
 | `extractInts` | Pulling numbers out of text, such as robot positions and velocities (2024 day 14) or section ranges like `2-4,6-8` (2022 day 4). |
 | `extractIntsPerLine` | Several numbers per line that belong together, such as robot positions and velocities (2024 day 14) or level reports (2024 day 2). |
+| `extractBracketed` | Tokens wrapped in brackets, such as the sequences inside `[...]` in IPv7 addresses (2016 day 7) or program weights in `(...)` (2017 day 7). |
 | `matchEachLine` | Regex parsing of structured lines, such as valves and tunnels (2022 day 16) or workflow rules (2023 day 19); fails on the first line that doesn't match. |
 | `splitCells` | Grids of characters or digits, such as tree heights (2022 day 8). |
 | `ParseUtil` | Lists of numbers one per line, such as depth readings (2021 day 1), and binary strings, such as the diagnostic report (2021 day 3) or seat codes (2020 day 5). |

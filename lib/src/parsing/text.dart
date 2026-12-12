@@ -1,7 +1,8 @@
 // Search terms: parse, parsing, split lines, lines, paragraphs, blank line,
 // sections, words, whitespace, numbers, integers, ints, numbers per line,
 // regex, regular expression, re.findall, re.match, capture groups, pattern,
-// grid of characters, digits, 2D list, matrix.
+// grid of characters, digits, 2D list, matrix, brackets, square brackets,
+// parentheses, braces, quotes, tokens, between delimiters.
 
 import 'dart:convert';
 
@@ -105,6 +106,37 @@ List<List<int>> extractIntsPerLine(
   Iterable<String> lines, {
   bool negatives = true,
 }) => [for (final line in lines) extractInts(line, negatives: negatives)];
+
+/// The text inside each pair of brackets in [text], in order.
+///
+/// `extractBracketed('[3] [1-9]')` is `['3', '1-9']`. Pass [open] and
+/// [close] for other brackets:
+/// `extractBracketed('pbga (66)', open: '(', close: ')')` is `['66']`.
+/// They can be the same, such as `'"'` for quoted text, and longer than
+/// one character.
+///
+/// Use it for tokens wrapped in brackets, such as the sequences inside
+/// `[...]` in IPv7 addresses (2016 day 7) or the program weights in
+/// `(...)` (2017 day 7).
+///
+/// Text outside brackets is ignored, and empty brackets give an empty
+/// string. Brackets don't nest: each token runs from an [open] to the next
+/// [close], so `'[a [b] c]'` gives `['a [b']`. An [open] with no [close]
+/// after it is ignored. Throws an [ArgumentError] if [open] or [close] is
+/// empty.
+List<String> extractBracketed(
+  String text, {
+  String open = '[',
+  String close = ']',
+}) {
+  if (open.isEmpty) throw ArgumentError.value(open, 'open', 'is empty');
+  if (close.isEmpty) throw ArgumentError.value(close, 'close', 'is empty');
+  final pattern = RegExp(
+    '${RegExp.escape(open)}(.*?)${RegExp.escape(close)}',
+    dotAll: true,
+  );
+  return [for (final match in pattern.allMatches(text)) match[1]!];
+}
 
 /// The match of [pattern] against each of [lines], in order.
 ///
